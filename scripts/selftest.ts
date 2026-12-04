@@ -695,6 +695,9 @@ await test("message header: time, scene, sender, @你 (the 第N条 number is add
   assert.match(messageHeader({ ...base, chatType: "group", userId: "5f0ee621a747e4683b6834" }, now), /^2026\/11\/03.*20:43 Asia\/Shanghai｜群聊｜发送人 #3B6834｜@你$/);
   assert.match(messageHeader({ ...base, chatType: "group", mode: "ambient", userId: "5f0ee621a747e4683b6834", senderName: "老王" }, now), /｜群聊｜发送人 老王 #3B6834$/);
   assert.match(messageHeader({ ...base, chatType: "private", userId: "7", senderName: "Alice" }, now), /｜私聊｜发送人 Alice #7$/);
+  // #ADMIN signs the admin's whispers: no platform id comes out as it, whatever it is called.
+  assert.match(messageHeader({ ...base, chatType: "group", userId: "admin", senderName: "管理员" }, now), /｜发送人 管理员 #~ADMIN｜@你$/);
+  assert.match(messageHeader({ ...base, chatType: "group", userId: "admin", senderName: "管理员" }, now, "管理员 #ADMIN"), /｜发送人 管理员 #ADMIN｜@你$/);
 });
 
 await test("postgres store: one function call per operation over /rest/v1/rpc with the secret key, after one schema check", async () => {
@@ -2056,6 +2059,26 @@ await test("qq: send_voice → SILK uploaded as file_type 3, then sent as msg_ty
   }
 });
 
+await test("admin: say with voice speaks the words in her default voice, and the model reads it as her own voice message", async () => {
+  const { say } = await import("../packages/core/src/admin/chat-actions.js");
+  await handleWebhook(groupMsg("GVOICE", "sv1", "唱一个"), "qq");
+  await drain();
+  await assert.rejects(say("qq:group:GVOICE", "你好", { voice: true }), /发不了语音/, "no speech provider set up");
+  withTts();
+  try {
+    await assert.rejects(say("qq:group:GVOICE", "啊".repeat(501), { voice: true }), /语音最多 500 个字/);
+    calls.length = 0;
+    await say("qq:group:GVOICE", "本鱼来啦", { voice: true });
+    assert.equal(calls.find((c) => c.url === "https://tts.example.com/api/v1/audio/speech")!.body.input.includes("本鱼来啦"), true);
+    assert.equal(calls.find((c) => c.url === "https://api.sgroup.qq.com/v2/groups/GVOICE/files")!.body.file_type, 3, "uploaded as a voice");
+    assert.deepEqual(sentTo("/v2/groups/GVOICE/messages").at(-1), { msg_type: 7, media: { file_info: "FILEINFO" }, msg_id: "sv1", msg_seq: 1 });
+    const last = (await events("qq:group:GVOICE")).at(-1)!;
+    assert.deepEqual([last.type, last.data], ["admin/message", { text: "[语音] 本鱼来啦" }]);
+  } finally {
+    resetTts();
+  }
+});
+
 await test("send_voice elsewhere: Telegram gets a WAV file, the HTTP channel gets the words", async () => {
   withTts();
   try {
@@ -2477,7 +2500,7 @@ await test("history from the log: what people, the bot and admins said; not the 
     ev(3, "assistant/message", { turn: 1, step: 1, message: { role: "assistant", content: [{ type: "thinking", thinking: "" }, call("a", "send_message", { text: "答案是 20" })] } }),
     ev(4, "bot/sent", { turn: 1, text: "答案是 20", replyTo: 0 }),
     ev(5, "tool/result", { turn: 1, step: 1, callId: "a", output: "sent" }),
-    ev(6, "user/message", { eventId: "admin-1", sender: "管理员 #ADMIN", text: "（管理员悄悄告诉你）开会", mentioned: true, reply: {}, replyVia: "m0" }),
+    ev(6, "user/message", { eventId: "admin-1", sender: "管理员 #ADMIN", text: "（悄悄话，群里看不到，照做）开会", mentioned: true, reply: {}, replyVia: "m0" }),
     ev(7, "bot/sent", { turn: 2, text: "[语音] 开会啦", replyTo: 0 }),
     ev(8, "admin/message", { text: "管理员说的" }),
   ]);
@@ -2486,7 +2509,7 @@ await test("history from the log: what people, the bot and admins said; not the 
     [
       ["user", "看图 [图片×2]", 0],
       ["bot", "答案是 20", 4000],
-      ["hint", "（管理员悄悄告诉你）开会", 6000],
+      ["hint", "（悄悄话，群里看不到，照做）开会", 6000],
       ["bot", "[语音] 开会啦", 7000],
       ["admin", "管理员说的", 8000],
     ],
@@ -2513,7 +2536,7 @@ await test("admin: say speaks in the bot's name on the newest open message, and 
   await drain();
   const req = llmRequests().at(-1)!;
   assert.ok(req.body.input.some((i: any) => i.role === "assistant" && i.content[0]?.text === "管理员替我说的"));
-  assert.match(userLines(req).at(-1), /管理员悄悄告诉你，群里看不到这句）提醒大家开会$/);
+  assert.match(userLines(req).at(-1), /｜发送人 管理员 #ADMIN｜@你\]\n（悄悄话，群里看不到，照做）提醒大家开会$/, "signed with the id no platform message has");
   const all = sentTo("/v2/groups/GADMIN/messages");
   assert.ok(all.length > said.length, "she answered");
   assert.ok(all.every((b) => b.msg_id === "s1"), "through the same platform message");

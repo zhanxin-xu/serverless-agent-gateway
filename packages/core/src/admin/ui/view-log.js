@@ -15,7 +15,7 @@ const ACTIONS = {
 function detail(entry) {
   const d = entry.detail ?? {};
   if (Array.isArray(d.keys)) return h("span", { class: "tools" }, d.keys.map((k) => h("code", { class: "tag" }, k)));
-  if (typeof d.text === "string") return d.text;
+  if (typeof d.text === "string") return d.voice ? `[语音] ${d.text}` : d.text;
   if (d.profile) return h("code", { class: "small" }, JSON.stringify(d.profile));
   if (d.version) return `v${d.version}`;
   return "";

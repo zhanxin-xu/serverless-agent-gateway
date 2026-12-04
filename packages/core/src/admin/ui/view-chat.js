@@ -128,25 +128,36 @@ function renderComposer(chat, info, onSent) {
   let mode = "say";
   // A switched-off, record-only or blocked chat never answers, so there's no one to whisper to.
   const canWhisper = info.enabled && (info.mode === "normal" || info.mode === "mention");
-  const placeholder = () => (mode === "say" ? `以${BOT}的身份说点什么…  @#XXXXXX 可以 @ 群友` : "告诉她要说什么、怎么说…");
+  const PLACEHOLDERS = {
+    say: `以${BOT}的身份说点什么…  @#XXXXXX 可以 @ 群友`,
+    voice: `用${BOT}的声音念出来的话（最多 500 字）…`,
+    whisper: "告诉她要说什么、怎么说…",
+  };
+  const HINTS = {
+    say: "原样发出去，记进她的上下文，她会以为是自己说的。",
+    voice: "用她的声音原样念成一条语音发出去，记进她的上下文，她会以为是自己发的语音。",
+    whisper: "写给她的指示（群里看不到），比如“提醒大家今晚 8 点开会”。她会照做：要她说的原话照念，只交代意思的用自己的口气说。",
+  };
+  const DISABLED = {
+    voice: info.voice?.ok === false ? `发不了语音：${info.voice.reason}` : null,
+    whisper: canWhisper ? null : info.enabled ? `这个聊天是“${info.modeLabel}”，她不会回复` : "这个聊天关掉了，她不会回复",
+  };
+  const placeholder = () => PLACEHOLDERS[mode];
   const text = h("textarea", { id: "compose", rows: 2, placeholder: placeholder(), "aria-label": "消息" });
   const windowLine = h("span", { class: "window" });
   let state = info.replyWindow;
 
-  const hint = () =>
-    mode === "say"
-      ? "原样发出去，记进她的上下文，她会以为是自己说的。"
-      : "写给她的指示（群里看不到），比如“提醒大家今晚 8 点开会”，她会用自己的口气说。";
+  const hint = () => HINTS[mode];
   const help = h("span", { class: "help" }, hint());
   const seg = h(
     "span",
     { class: "seg", role: "group", "aria-label": "怎么发" },
-    [["say", "直接发出"], ["whisper", "让她自己说"]].map(([value, label]) =>
+    [["say", "直接发出"], ["voice", "直接发语音"], ["whisper", "让她自己说"]].map(([value, label]) =>
       h("button", {
         type: "button",
         class: value === mode ? "on" : "",
-        disabled: value === "whisper" && !canWhisper,
-        title: value === "whisper" && !canWhisper ? (info.enabled ? `这个聊天是“${info.modeLabel}”，她不会回复` : "这个聊天关掉了，她不会回复") : null,
+        disabled: Boolean(DISABLED[value]),
+        title: DISABLED[value] ?? null,
         onClick(e) {
           mode = value;
           for (const b of seg.children) b.classList.toggle("on", b === e.currentTarget);
@@ -163,10 +174,10 @@ function renderComposer(chat, info, onSent) {
     if (!text.value.trim()) return;
     sending = true;
     try {
-      if (mode === "say") await api.post("chat/say", { chat, text: text.value });
-      else await api.post("chat/whisper", { chat, text: text.value });
+      if (mode === "whisper") await api.post("chat/whisper", { chat, text: text.value });
+      else await api.post("chat/say", { chat, text: text.value, voice: mode === "voice" });
       text.value = "";
-      toast(mode === "say" ? "已发送" : "已告诉她，等她回复");
+      toast({ say: "已发送", voice: "语音已发送", whisper: "已告诉她，等她回复" }[mode]);
       await pollWindow();
       onSent();
     } catch (err) {

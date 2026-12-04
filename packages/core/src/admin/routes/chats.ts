@@ -11,7 +11,7 @@ import type { SessionEvent } from "../../conversation/events.js";
 import { Toolset } from "../../modules/registry.js";
 import { assemble } from "../../prompt/assemble.js";
 import { getStore, type ChatSummary, type StoredEvent } from "../../store/index.js";
-import { replyWindow, resetChat, say, unlockChat, whisper } from "../chat-actions.js";
+import { replyWindow, resetChat, say, unlockChat, voiceAvailable, whisper } from "../chat-actions.js";
 import { field, HttpError, type AdminRequest, type Route } from "../http.js";
 
 const PAGE = 100;
@@ -95,6 +95,8 @@ export const chatRoutes: Route[] = [
         ...view(summary),
         usageByDay: usage,
         replyWindow: window,
+        // The composer's "直接发语音": whether a speech provider is set up.
+        voice: voiceAvailable(),
         defaults: { mode: replyMode({}), ambientIntervalSeconds: config.agent.ambientIntervalSeconds },
         choices: profileChoices(),
       };
@@ -171,7 +173,7 @@ export const chatRoutes: Route[] = [
     path: "chat/say",
     async handler(req) {
       const body = await req.json();
-      return say(field(body, "chat"), field(body, "text"));
+      return say(field(body, "chat"), field(body, "text"), { voice: body.voice === true });
     },
   },
   {

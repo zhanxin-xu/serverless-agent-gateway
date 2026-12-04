@@ -9,8 +9,8 @@ import { QUOTE, REPLY_TO, replyTo, sendOptions } from "../shared/reply.js";
 import type { Tool } from "../tool.js";
 import { speechCapability } from "./capability.js";
 
-/** Long text makes a long, slow message; chat voice should be short. */
-const MAX_TEXT_CHARS = 500;
+/** Long text makes a long, slow message; chat voice should be short. The admin console's voice messages keep to it too. */
+export const MAX_TEXT_CHARS = 500;
 const MIN_SPEED = 0.5;
 const MAX_SPEED = 2;
 

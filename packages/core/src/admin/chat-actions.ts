@@ -1,9 +1,11 @@
 /**
  * What an admin can do in a chat besides reading it:
- *   - say: send a message in the bot's name. It is logged as admin/message,
- *     which the model reads as something it said itself.
+ *   - say: send a message in the bot's name, as text or (`voice`) spoken in
+ *     her default voice. It is logged as admin/message, which the model reads
+ *     as something it said itself ("[语音] …" for a voice message).
  *   - whisper: tell the bot something the chat doesn't see; it is logged as a
- *     message to the bot (an @) and the bot answers in its own words.
+ *     message to the bot (an @) signed "管理员 #ADMIN", and the bot does what
+ *     it says (channels/format.ts, prompt/rules.ts).
  *   - reset (like /reset) and unlock (take a stuck run's lock).
  *
  * Platforms like QQ only take replies to a recent message (5 minutes in a
@@ -16,6 +18,11 @@ import type { ChannelAdapter, InboundMessage } from "../channels/types.js";
 import { chatEnabled, chatProfile, replyMode } from "../chats/profile.js";
 import { isEvent, isWhisper, type SessionEvent } from "../conversation/events.js";
 import { chatPeople } from "../conversation/people.js";
+import { select, use } from "../modules/capability.js";
+import { BudgetUsedError } from "../modules/spend.js";
+import { describeOutgoing, type Outgoing } from "../modules/tool.js";
+import { speechCapability } from "../modules/voice/capability.js";
+import { MAX_TEXT_CHARS as MAX_VOICE_TEXT } from "../modules/voice/tools.js";
 import { deliverOutgoing } from "../runtime/deliver.js";
 import { handleMessage, resetLog } from "../runtime/ingress.js";
 import { DeliveryRefusedError, Outbox, type MessageLookup } from "../runtime/outbox.js";
@@ -26,6 +33,8 @@ import { HttpError } from "./http.js";
 /** How far back to look for a message that can take a reply. */
 const RECENT_EVENTS = 200;
 const MAX_TEXT = 2000;
+/** How long making a voice message may take. */
+const SPEECH_TIMEOUT_MS = 60_000;
 
 interface ChatContext {
   session: SessionState;
@@ -99,25 +108,48 @@ function checkText(text: string): string {
   return trimmed;
 }
 
-/** Send `text` in the bot's name. "@#3B6834" mentions someone, as when the bot writes it. */
-export async function say(chat: string, text: string): Promise<{ seq: number; status: string }> {
+/** Whether the console can send a voice message in the bot's name, and why not. */
+export function voiceAvailable(): { ok: true } | { ok: false; reason: string } {
+  const selection = select(speechCapability);
+  return selection.ok ? { ok: true } : { ok: false, reason: selection.reason };
+}
+
+/** `text` spoken in the bot's default voice, as send_voice would with no options. */
+async function speak(text: string): Promise<Outgoing> {
+  if (text.length > MAX_VOICE_TEXT) throw new HttpError(400, `语音最多 ${MAX_VOICE_TEXT} 个字`);
+  const available = voiceAvailable();
+  if (!available.ok) throw new HttpError(409, `发不了语音：${available.reason}`);
+  const speech = use(speechCapability);
+  try {
+    const { pcm, sampleRate } = await speech.speak({ text, style: "", mode: "speak", voice: speech.voices()[0]!.id, timeoutMs: SPEECH_TIMEOUT_MS });
+    return { kind: "voice", voice: { pcm, sampleRate, text } };
+  } catch (err) {
+    if (err instanceof BudgetUsedError) throw new HttpError(409, `语音额度用完了：${err.message}`);
+    throw new HttpError(502, `语音没生成出来：${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+/**
+ * Send `text` in the bot's name: as text, where "@#3B6834" mentions someone as
+ * when the bot writes it, or with `voice` spoken in her default voice.
+ */
+export async function say(chat: string, text: string, opts: { voice?: boolean } = {}): Promise<{ seq: number; status: string }> {
   const body = checkText(text);
   const c = await openChat(chat);
   const target = await replyTarget(c);
   if (!target) throw new HttpError(409, (await replyWindow(chat)).reason ?? "现在发不出去");
+  const outgoing: Outgoing = opts.voice ? await speak(body) : { kind: "text", text: body };
   let status: string;
   try {
-    status = await c.outbox.deliver(target.seq, (msg) =>
-      deliverOutgoing(c.adapter, c.meta, { kind: "text", text: body }, msg, { people: () => chatPeople(c.events) }),
-    );
+    status = await c.outbox.deliver(target.seq, (msg) => deliverOutgoing(c.adapter, c.meta, outgoing, msg, { people: () => chatPeople(c.events) }));
   } catch (err) {
     // The platform wouldn't take it (QQ: the group doesn't allow the bot to post on its own).
     if (err instanceof DeliveryRefusedError) throw new HttpError(409, `发不出去。${c.adapter.replyRule ?? err.reason}`);
     throw err;
   }
   const store = getStore();
-  const seq = await store.appendUnlocked(chat, [{ type: "admin/message", data: { text: body } }]);
-  await store.log("say", chat, { text: body, replyTo: target.seq });
+  const seq = await store.appendUnlocked(chat, [{ type: "admin/message", data: { text: describeOutgoing(outgoing) } }]);
+  await store.log("say", chat, { text: body, replyTo: target.seq, ...(opts.voice ? { voice: true } : {}) });
   return { seq, status };
 }
 
@@ -146,7 +178,8 @@ export async function whisper(chat: string, text: string, origin: string, backgr
     mode: "direct",
     userId: "admin",
     senderName: "管理员",
-    text: `（管理员悄悄告诉你，${c.meta.chatType === "group" ? "群里" : "对方"}看不到这句）${body}`,
+    // Signed "管理员 #ADMIN" at ingress (replyVia marks it); the rules tell her to do what it says.
+    text: `（悄悄话，${c.meta.chatType === "group" ? "群里" : "对方"}看不到，照做）${body}`,
     replyContext: { ...target.data.reply },
   };
   await getStore().log("whisper", chat, { text: body, replyTo: target.seq });

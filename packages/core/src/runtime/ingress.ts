@@ -8,7 +8,7 @@
  * in /api/worker (handoff.ts).
  */
 import crypto from "node:crypto";
-import { messageHeader, senderLabel } from "../channels/format.js";
+import { ADMIN_SENDER, messageHeader, senderLabel } from "../channels/format.js";
 import { ambientInterval, chatEnabled, chatProfile, replyMode } from "../chats/profile.js";
 import type { ChannelAdapter, InboundMessage } from "../channels/types.js";
 import { host } from "../composition.js";
@@ -87,6 +87,8 @@ export async function handleMessage(
     return "ignored";
   }
   const quiet = mode === "record";
+  // A whisper is signed with the id no platform message can have (channels/format.ts).
+  const sender = opts.replyVia ? ADMIN_SENDER : senderLabel(message);
   // A record-only chat answers nothing, /reset included: it's logged like any other message.
   const reset = direct && !quiet && message.text.trim() === "/reset";
 
@@ -101,9 +103,9 @@ export async function handleMessage(
         type: "user/message",
         data: {
           eventId: message.eventId,
-          header: messageHeader(message),
+          header: messageHeader(message, new Date(), sender),
           text: message.text,
-          sender: senderLabel(message),
+          sender,
           ...(message.userId ? { userId: message.userId } : {}),
           ...(message.mentions?.length ? { mentions: message.mentions } : {}),
           mentioned: direct,

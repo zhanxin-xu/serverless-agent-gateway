@@ -2,8 +2,23 @@
 import { config } from "../config.js";
 import type { InboundMessage, TextPart } from "./types.js";
 
-/** How the model knows a person: "#" + the last 6 characters of their platform id, e.g. "#3B6834". */
-export const shortId = (userId: string) => `#${userId.slice(-6).toUpperCase() || "?"}`;
+/**
+ * The id the admin console's whispers are signed with (admin/chat-actions.ts).
+ * shortId never gives it to anyone from a platform, so the model can trust it.
+ */
+export const ADMIN_ID = "#ADMIN";
+/** Who a whisper is from, as the model reads it. */
+export const ADMIN_SENDER = `管理员 ${ADMIN_ID}`;
+
+/**
+ * How the model knows a person: "#" + the last 6 characters of their platform
+ * id, e.g. "#3B6834". A platform id that would come out as ADMIN_ID (the HTTP
+ * channel takes any id, "admin" included) gets a mark instead.
+ */
+export const shortId = (userId: string) => {
+  const id = `#${userId.slice(-6).toUpperCase() || "?"}`;
+  return id === ADMIN_ID ? "#~ADMIN" : id;
+};
 /** A person as the model reads them: "老王 #3B6834", or just the short id. */
 export const personLabel = (userId: string, name?: string) => (name ? `${name} ${shortId(userId)}` : shortId(userId));
 export const senderLabel = (m: InboundMessage) => personLabel(m.userId, m.senderName);
@@ -16,9 +31,10 @@ export const partsToText = (parts: TextPart[]) =>
  * The context line of a message, kept in the log; the model sees it as
  *   [第12条｜2026/11/03周二 20:43 Asia/Shanghai｜群聊｜发送人 老王 #3B6834｜@你]
  * (the 第N条 number is the event's seq). The sender is a stable short id (QQ
- * only exposes per-bot openids), plus the nickname when the platform sends one.
+ * only exposes per-bot openids), plus the nickname when the platform sends one;
+ * an admin's whisper passes ADMIN_SENDER as `sender`.
  */
-export function messageHeader(m: InboundMessage, now = new Date()): string {
+export function messageHeader(m: InboundMessage, now = new Date(), sender = senderLabel(m)): string {
   const timeZone = config.agent.timezone;
   const time = new Intl.DateTimeFormat("zh-CN", {
     timeZone,
@@ -32,5 +48,5 @@ export function messageHeader(m: InboundMessage, now = new Date()): string {
   }).format(now);
   const scene = m.chatType === "group" ? "群聊" : "私聊";
   const mention = m.chatType === "group" && m.mode !== "ambient" ? "｜@你" : "";
-  return `${time} ${timeZone}｜${scene}｜发送人 ${senderLabel(m)}${mention}`;
+  return `${time} ${timeZone}｜${scene}｜发送人 ${sender}${mention}`;
 }

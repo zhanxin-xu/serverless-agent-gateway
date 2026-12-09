@@ -57,6 +57,12 @@ export interface EventMap {
      */
     replyVia?: string;
     /**
+     * True for an admin/system instruction injected without a platform user
+     * message (e.g. a GitHub Release webhook notification). Signed ADMIN_SENDER
+     * and treated like a whisper for history/people/reply-window lookups.
+     */
+    admin?: true;
+    /**
      * Logged while the chat was set to record only: context for later turns,
      * never a turn's work (see Session.messagesAfter).
      */
@@ -104,8 +110,8 @@ export type SessionEvent<K extends EventType = EventType> = {
 export const isEvent = <K extends EventType>(e: SessionEvent, type: K): e is Extract<SessionEvent, { type: K }> =>
   e.type === type;
 
-/** An admin's instruction to the bot that the chat didn't see (admin/chat-actions.ts), not something someone in the chat wrote. */
-export const isWhisper = (e: SessionEvent<"user/message">): boolean => e.data.replyVia !== undefined;
+/** An admin or system instruction to the bot that the chat didn't see, not something someone in the chat wrote. */
+export const isWhisper = (e: SessionEvent<"user/message">): boolean => e.data.replyVia !== undefined || e.data.admin === true;
 
 /** The model-visible message number of a user/message: its seq. */
 export const messageLabel = (seq: number) => `第${seq}条`;

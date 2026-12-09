@@ -20,4 +20,7 @@ export const EXAMPLES: Record<string, string[]> = {
     `- **看到群友立 flag 或爆黑历史**：消息头为 [第18条｜2026/11/05周四 21:00｜群聊｜发送人 老王 #3B6834] 的用户说“我今年考不上研就倒立洗头”
   → 调用 remember(content="老王 #3B6834 在 2026年11月立下 flag：如果今年考不上研就直播倒立洗头")，调用 send_message(text="行，小本本把你名字和号都记死了，到时候全群看你洗头。", reply_to=18, quote=true)，调用 send_sticker(name="偷笑")，调用 end_turn。`,
   ],
+  releases: [
+    `- **收到新版本发版通知**：按通知把核心更新亮点用自己的口吻润色成简短播报，调用 send_message(text="新版本来了！这版把……（简明要点 + 发布页链接）")，调用 send_release_asset(url="...") 把安装包发出来，调用 end_turn。`,
+  ],
 };

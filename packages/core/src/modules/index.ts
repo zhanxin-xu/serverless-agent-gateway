@@ -14,6 +14,7 @@ export { chatModule } from "./chat/index.js";
 export { imageModule } from "./image/index.js";
 export { memoryModule } from "./memory/index.js";
 export { modelModule } from "./model/index.js";
+export { releasesModule } from "./releases/index.js";
 export { sandboxModule } from "./sandbox/index.js";
 export { searchModule } from "./search/index.js";
 export { voiceModule } from "./voice/index.js";

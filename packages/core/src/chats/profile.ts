@@ -10,6 +10,7 @@ import { config } from "../config.js";
 import { settingDef, type SettingOption } from "../settings/catalog.js";
 import { getStore, SchemaOutdatedError, type ProfileStore } from "../store/index.js";
 import { optionalModules } from "../modules/registry.js";
+import { parseRepoList } from "../modules/releases/repo.js";
 
 /**
  *   normal:  an @ or a DM is always answered; ordinary group messages are sampled (it may chime in).
@@ -54,11 +55,14 @@ export interface ChatProfile {
   disabledModules?: string[];
   /** Appended to the system prompt in this chat. */
   prompt?: string;
+  /** GitHub repositories this chat watches for releases (normalized "owner/repo"). */
+  releaseRepos?: string[];
   quota?: Partial<Record<QuotaKey, number>>;
 }
 
 const MAX_TITLE = 60;
 const MAX_PROMPT = 2000;
+const MAX_RELEASE_REPOS = 20;
 
 /**
  * Check a profile from the console. Returns the cleaned profile, or a message
@@ -99,6 +103,12 @@ export function validateProfile(input: unknown): { profile: ChatProfile } | { er
   if (raw.prompt !== undefined && raw.prompt !== null && raw.prompt !== "") {
     if (typeof raw.prompt !== "string" || raw.prompt.trim().length > MAX_PROMPT) errors.prompt = `最多 ${MAX_PROMPT} 个字`;
     else if (raw.prompt.trim()) profile.prompt = raw.prompt.trim();
+  }
+  if (raw.releaseRepos !== undefined && raw.releaseRepos !== null && raw.releaseRepos !== "") {
+    const parsed = parseRepoList(raw.releaseRepos);
+    if (parsed.invalid) errors.releaseRepos = parsed.invalid;
+    else if (parsed.repos.length > MAX_RELEASE_REPOS) errors.releaseRepos = `最多填 ${MAX_RELEASE_REPOS} 个仓库`;
+    else if (parsed.repos.length) profile.releaseRepos = parsed.repos;
   }
   if (raw.quota !== undefined && raw.quota !== null) {
     const quota = raw.quota && typeof raw.quota === "object" ? (raw.quota as Record<string, unknown>) : null;

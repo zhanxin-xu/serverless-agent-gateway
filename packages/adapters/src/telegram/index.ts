@@ -60,6 +60,15 @@ export const telegramAdapter: ChannelAdapter = {
   config: CONFIG,
   label: "Telegram",
   promptHint: "This is Telegram: reply in plain text, no Markdown syntax.",
+  canPush: () => true,
+  pushContext(conversationId) {
+    if (!/^-?\d+$/.test(conversationId)) return undefined;
+    return {
+      chatType: conversationId.startsWith("-") ? "group" : "private",
+      // replied "1" skips reply_parameters since there is no user message to quote.
+      replyContext: { chatId: conversationId, replied: "1" },
+    };
+  },
 
   isConfigured() {
     return Boolean(telegramConfig.botToken && telegramConfig.webhookSecret);

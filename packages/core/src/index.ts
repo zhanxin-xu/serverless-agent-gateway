@@ -25,7 +25,7 @@ export type { SettingDef, SettingGroup } from "./settings/catalog.js";
 export { READY, notReady } from "./modules/types.js";
 export type { Balance, Capability, ConfigDecl, Module, Provider, Readiness } from "./modules/types.js";
 export type { Tool, ToolContext } from "./modules/tool.js";
-export { basicsModule, chatModule, imageModule, memoryModule, modelModule, sandboxModule, searchModule, voiceModule } from "./modules/index.js";
+export { basicsModule, chatModule, imageModule, memoryModule, modelModule, releasesModule, sandboxModule, searchModule, voiceModule } from "./modules/index.js";
 export { searchCapability } from "./modules/search/capability.js";
 export type { SearchBackend, SearchHit } from "./modules/search/capability.js";
 export { memoryCapability } from "./modules/memory/capability.js";
@@ -93,6 +93,7 @@ export type {
 
 // ── Handlers: what a host routes requests to ──
 export { channelFromUrl, handleWebhook, publicOrigin } from "./webhook.js";
+export { handleGitHubWebhook } from "./modules/releases/index.js";
 export { handleAdmin } from "./admin/handler.js";
 export { healthReport } from "./health.js";
 export { refreshSettings } from "./settings/service.js";

@@ -268,7 +268,7 @@ function summarize(e) {
         d.images?.length ? ` [图片×${d.images.length}]` : "",
         d.mentioned ? [" ", pill("info", "@")] : null,
         d.quiet ? [" ", pill("mute", "只记录")] : null,
-        d.replyVia ? [" ", pill("info", "悄悄话")] : null,
+        d.replyVia ? [" ", pill("info", "悄悄话")] : d.admin ? [" ", pill("info", "系统通知")] : null,
       ];
     case "user/mentioned":
       return "这条消息又以 @ 推送了一次";
@@ -568,6 +568,12 @@ function renderSettings(body, chat, info, app) {
   });
   const prompt = h("textarea", { id: "profile-prompt", rows: 4, maxlength: 2000, placeholder: "比如：这是一个研究海洋生物的群，说话可以更学术一点。" });
   prompt.value = p.prompt ?? "";
+  const releaseRepos = h("textarea", {
+    id: "profile-releaseRepos",
+    rows: 2,
+    placeholder: "https://github.com/owner/repo（每行一个，留空则不订阅）",
+  });
+  releaseRepos.value = (p.releaseRepos ?? []).join("\n");
   const quotas = quotaChoices.map(({ value: key, label }) => {
     const input = h("input", { id: `profile-quota-${key}`, type: "text", inputmode: "decimal", value: p.quota?.[key] ?? "", placeholder: "不限", "aria-label": `${label}上限` });
     return { key, input, row: h("tr", null, h("td", null, h("label", { for: `profile-quota-${key}` }, label)), h("td", { class: "num" }, showCount(key, today[key] ?? 0)), h("td", null, input, errorSlot(`quota.${key}`))) };
@@ -581,6 +587,7 @@ function renderSettings(body, chat, info, app) {
     ambientIntervalSeconds: interval.value.trim() || null,
     disabledModules: tools.filter((t) => !t.box.checked).map((t) => t.id),
     prompt: prompt.value,
+    releaseRepos: releaseRepos.value,
     quota: Object.fromEntries(quotas.map((q) => [q.key, q.input.value.trim() || null])),
   });
   const flat = (profile) => ({ ...profile, quota: undefined, ...Object.fromEntries(Object.entries(profile.quota).map(([k, v]) => [`quota.${k}`, v])) });
@@ -632,6 +639,12 @@ function renderSettings(body, chat, info, app) {
     row("interval", "插话频率（秒）", "群里没 @ 的消息，每这么多秒最多给她看一次。0 = 不插话。", interval),
     row(null, "能用的模块", "关掉的模块，它的工具和说明都不会出现在这个聊天发给模型的请求里。没配置好的模块本来就不会出现，见“模块”页。", h("div", { class: "checks" }, tools.map((t) => t.el)), "disabledModules"),
     row("prompt", "额外设定", "加在系统提示后面，只对这个聊天生效。", prompt),
+    row(
+      "releaseRepos",
+      "GitHub 发版推送",
+      `填要监听的 GitHub 仓库地址（每行一个），新版本发布时自动唤醒机器人播报并发送安装包，群友也可随时查最新版。GitHub Webhook 地址：${location.origin}/api/webhook/github`,
+      releaseRepos,
+    ),
     bar,
   );
   fill(bar, save, h("span", { class: "spacer" }), state);

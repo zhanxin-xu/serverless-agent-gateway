@@ -97,8 +97,11 @@ export function costQuotaUsed(profile: ChatProfile, today: UsageCounts): boolean
  */
 export function quotaPolicy(profile: ChatProfile, today: UsageCounts): ToolPolicy {
   const used: UsageCounts = { ...today };
+  const disabled = new Set(profile.disabledModules ?? []);
+  // Keep release tools and prompt section out of chats that aren't watching any GitHub repository.
+  if (!profile.releaseRepos?.length) disabled.add("releases");
   return {
-    disabled: new Set(profile.disabledModules ?? []),
+    disabled,
     refuse(tool) {
       const counter = counterOf(tool.name);
       const limit = counter ? profile.quota?.[counter] : undefined;

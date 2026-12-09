@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const envFile = fileURLToPath(new URL("../../../.env.local", import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
-const { admin, webhook, worker } = await import("../src/index.js");
+const { admin, githubWebhook, webhook, worker } = await import("../src/index.js");
 
 const port = Number(process.env.PORT ?? 3000);
 
@@ -27,7 +27,8 @@ http
       const { pathname } = new URL(url);
       const request = new Request(url, { method: req.method, headers, body: req.method === "GET" ? undefined : body });
       let response: Response;
-      if (pathname.startsWith("/api/webhook/")) response = await webhook(request);
+      if (pathname === "/api/webhook/github") response = await githubWebhook(request);
+      else if (pathname.startsWith("/api/webhook/")) response = await webhook(request);
       else if (pathname === "/api/worker") response = await worker(request);
       else if (/^\/(api\/)?admin(\/|$)/.test(pathname)) response = await admin(request);
       else {

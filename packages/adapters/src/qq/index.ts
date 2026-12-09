@@ -445,6 +445,18 @@ export const qqAdapter: ChannelAdapter = {
     "QQ 群里 5 分钟内、私聊 60 分钟内可以直接回复；过了改发主动消息，要群主开启「机器人主动在群聊内发言」（私聊要对方没关闭接收主动消息）",
   // QQ groups and DMs take pushes (bot-docs message overview: 20/min per chat, 1000/day), where allowed; guild channels don't here.
   canPush: (replyContext) => replyContext.scope === "c2c" || replyContext.scope === "group",
+  pushContext(conversationId) {
+    const sep = conversationId.indexOf(":");
+    if (sep <= 0) return undefined;
+    const scope = conversationId.slice(0, sep);
+    const target = conversationId.slice(sep + 1);
+    if (!target || (scope !== "group" && scope !== "c2c")) return undefined;
+    return {
+      chatType: scope === "group" ? "group" : "private",
+      // expiresAt "0" marks the passive window closed so Outbox/replyV2 send a push.
+      replyContext: { scope, target, expiresAt: "0" },
+    };
+  },
   promptHint: "This is QQ: reply in plain text, no Markdown syntax. Keep replies under 1500 characters.",
   /** Passive replies: 5 per inbound message (bot-docs send.md). */
   maxRepliesPerMessage: 5,
@@ -578,9 +590,17 @@ function filesTarget(message: InboundMessage): string {
   return v2Base(scope, target!);
 }
 
-/** Upload the bytes directly (file_data, base64, up to 5 MB), then send them as msg_type 7. */
-async function uploadAndSend(message: InboundMessage, file: OutgoingFile): Promise<void> {
-  const base = filesTarget(message);
+/** Direct base64 upload limit on /files; larger files use chunked upload (up to 200 MB). */
+const DIRECT_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
+const CHUNKED_UPLOAD_MAX_BYTES = 200 * 1024 * 1024;
+/** QQ's documented prefix length for `md5_10m` deduplication in upload_prepare. */
+const MD5_10M_BYTES = 10_002_432;
+/** QQ transient BDH transfer error on upload_part_finish; worth one retry. */
+const ERR_PART_TRANSFER = 40093001;
+
+const hashHex = (alg: "md5" | "sha1", data: Uint8Array) => crypto.createHash(alg).update(data).digest("hex");
+
+async function uploadDirect(base: string, file: OutgoingFile): Promise<string> {
   const res = await qqApi<{ file_info?: string }>(`${base}/files`, {
     file_type: qqFileType(file.name),
     file_name: file.name,
@@ -588,7 +608,85 @@ async function uploadAndSend(message: InboundMessage, file: OutgoingFile): Promi
     srv_send_msg: false,
   });
   if (!res.file_info) throw new Error(`QQ upload ${base}/files returned no file_info`);
-  await replyV2(message, { msg_type: 7, media: { file_info: res.file_info } });
+  return res.file_info;
+}
+
+interface UploadPrepareResponse {
+  upload_id?: string;
+  block_size?: string | number;
+  parts?: Array<{ index: number; presigned_url: string; block_size?: string | number }>;
+  /** Returned directly on an instant/deduplicated hit. */
+  file_info?: string;
+}
+
+/**
+ * QQ v2 chunked rich-media upload for files over 5 MB (up to 200 MB):
+ * upload_prepare -> PUT each part to its presigned URL -> upload_part_finish -> /files merge.
+ */
+async function uploadChunked(base: string, file: OutgoingFile): Promise<string> {
+  const size = file.data.byteLength;
+  if (size > CHUNKED_UPLOAD_MAX_BYTES) {
+    throw new Error(`QQ chunked upload limit is 200 MB; ${file.name} is ${(size / (1024 * 1024)).toFixed(1)} MB`);
+  }
+  const fileType = qqFileType(file.name);
+  const prepared = await qqApi<UploadPrepareResponse>(`${base}/upload_prepare`, {
+    file_type: fileType,
+    file_size: String(size),
+    file_name: file.name,
+    md5: hashHex("md5", file.data),
+    sha1: hashHex("sha1", file.data),
+    md5_10m: hashHex("md5", file.data.subarray(0, Math.min(size, MD5_10M_BYTES))),
+  });
+  if (prepared.file_info) return prepared.file_info;
+  if (!prepared.upload_id || !prepared.parts?.length) {
+    throw new Error(`QQ ${base}/upload_prepare returned no upload_id or parts`);
+  }
+
+  const defaultBlock = Number(prepared.block_size) || DIRECT_UPLOAD_MAX_BYTES;
+  const parts = [...prepared.parts].sort((a, b) => a.index - b.index);
+  for (const part of parts) {
+    const offset = part.index * defaultBlock;
+    const partSize = Number(part.block_size) || Math.min(defaultBlock, size - offset);
+    const chunk = file.data.subarray(offset, Math.min(offset + partSize, size));
+    const putRes = await platformFetch(part.presigned_url, {
+      method: "PUT",
+      headers: { "content-type": "application/octet-stream" },
+      body: new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength),
+    });
+    if (!putRes.ok) {
+      const Err = putRes.status >= 500 ? ChannelUnreachableError : Error;
+      throw new Err(`QQ chunk PUT part ${part.index} failed: HTTP ${putRes.status} ${(await putRes.text()).slice(0, 200)}`);
+    }
+    const finishBody = {
+      upload_id: prepared.upload_id,
+      part_index: part.index,
+      block_size: String(chunk.byteLength),
+      md5: hashHex("md5", chunk),
+    };
+    try {
+      await qqApi(`${base}/upload_part_finish`, finishBody);
+    } catch (err) {
+      if ((err as { qqCode?: number }).qqCode !== ERR_PART_TRANSFER) throw err;
+      await new Promise((r) => setTimeout(r, 1_000));
+      await qqApi(`${base}/upload_part_finish`, finishBody);
+    }
+  }
+
+  const res = await qqApi<{ file_info?: string }>(`${base}/files`, {
+    file_type: fileType,
+    file_name: file.name,
+    upload_id: prepared.upload_id,
+    srv_send_msg: false,
+  });
+  if (!res.file_info) throw new Error(`QQ upload merge ${base}/files returned no file_info`);
+  return res.file_info;
+}
+
+/** Upload the bytes directly (<= 5 MB) or in chunks (> 5 MB), then send them as msg_type 7. */
+async function uploadAndSend(message: InboundMessage, file: OutgoingFile): Promise<void> {
+  const base = filesTarget(message);
+  const fileInfo = file.data.byteLength <= DIRECT_UPLOAD_MAX_BYTES ? await uploadDirect(base, file) : await uploadChunked(base, file);
+  await replyV2(message, { msg_type: 7, media: { file_info: fileInfo } });
 }
 
 /**

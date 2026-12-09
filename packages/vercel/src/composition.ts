@@ -4,7 +4,7 @@
  * Supabase as the store (memory until it's connected), 大肥鱼 as the persona,
  * and the console's Vercel-specific steps.
  */
-import { basicsModule, chatModule, compose, imageModule, isComposed, memoryModule, MemoryStore, modelModule, sandboxModule, searchModule, voiceModule } from "@gateway/core";
+import { basicsModule, chatModule, compose, imageModule, isComposed, memoryModule, MemoryStore, modelModule, releasesModule, sandboxModule, searchModule, voiceModule } from "@gateway/core";
 import { deepseekProvider } from "@gateway/adapters/deepseek";
 import { httpAdapter } from "@gateway/adapters/http";
 import { openaiImagesProvider } from "@gateway/adapters/openai-images";
@@ -29,7 +29,7 @@ export function composeVercel(): void {
     baseDir: fileURLToPath(new URL("..", import.meta.url)),
     host: vercelHost,
     persona: dafeiyu,
-    modules: [chatModule, basicsModule, modelModule, memoryModule, searchModule, sandboxModule, imageModule, voiceModule],
+    modules: [chatModule, basicsModule, modelModule, memoryModule, searchModule, sandboxModule, imageModule, voiceModule, releasesModule],
     providers: [
       // The chat model: one provider per endpoint, each with its own key; MODEL_PROVIDER picks one
       // (unset: the one that's configured). OpenRouter reports what's left on its key.

@@ -53,6 +53,12 @@ export interface HandleOptions {
    * replies go through this platform message (an eventId in the chat).
    */
   replyVia?: string;
+  /**
+   * Trusted admin/system instruction injected without a platform user message
+   * (e.g. a GitHub Release webhook notification). Signed as ADMIN_SENDER and
+   * excluded from the chat's participant roster.
+   */
+  admin?: boolean;
 }
 
 /**
@@ -87,8 +93,9 @@ export async function handleMessage(
     return "ignored";
   }
   const quiet = mode === "record";
-  // A whisper is signed with the id no platform message can have (channels/format.ts).
-  const sender = opts.replyVia ? ADMIN_SENDER : senderLabel(message);
+  // A whisper or injected admin notice is signed with the id no platform message can have (channels/format.ts).
+  const isAdmin = Boolean(opts.admin || opts.replyVia);
+  const sender = isAdmin ? ADMIN_SENDER : senderLabel(message);
   // A record-only chat answers nothing, /reset included: it's logged like any other message.
   const reset = direct && !quiet && message.text.trim() === "/reset";
 
@@ -114,6 +121,7 @@ export async function handleMessage(
           ...(message.attachments?.length ? { attachments: message.attachments } : {}),
           reply: message.replyContext,
           ...(opts.replyVia ? { replyVia: opts.replyVia } : {}),
+          ...(isAdmin && !opts.replyVia ? { admin: true as const } : {}),
           ...(quiet ? { quiet: true as const } : {}),
         },
       };

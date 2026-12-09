@@ -93,6 +93,12 @@ export interface ChannelAdapter {
    * Unset: no pushes; after the window, the message takes no more replies.
    */
   canPush?(replyContext: Record<string, string>): boolean;
+  /**
+   * Build a replyContext for an unprompted push to `conversationId` when there
+   * is no recent inbound message (e.g. a quiet chat woken by an external
+   * webhook). Undefined when this conversation can't take pushes.
+   */
+  pushContext?(conversationId: string): { chatType: "private" | "group"; replyContext: Record<string, string> } | undefined;
   /** How many replies one inbound message can take on this platform. Unset: the gateway's default (5). */
   readonly maxRepliesPerMessage?: number;
   isConfigured(): boolean;

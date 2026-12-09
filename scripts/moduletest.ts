@@ -17,6 +17,7 @@ const FULL = {
   UPSTASH_VECTOR_REST_URL: "https://vector.example.com",
   UPSTASH_VECTOR_REST_TOKEN: "k",
   SANDBOX_VERCEL_ENABLED: "1",
+  RELEASES_WEBHOOK_SECRET: "k",
 };
 Object.assign(process.env, FULL);
 for (const name of ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "VERCEL", "VERCEL_OIDC_TOKEN"]) delete process.env[name];
@@ -259,6 +260,13 @@ await test("a chat's switches: disabledModules, module ids only", () => {
   assert.deepEqual(parseProfile({ enabled: false }), { enabled: false });
   assert.deepEqual(parseProfile({ enabled: "no", title: "x" }), { title: "x" }, "a malformed switch leaves the chat on");
   assert.deepEqual(parseProfile({ disabledModules: ["nope"], title: "x" }), { title: "x" }, "an unknown module drops the switches only");
+  assert.deepEqual(
+    parseProfile({ releaseRepos: "https://github.com/zhanxin-xu/MotoDeck\nhttps://github.com/zhanxin-xu/MotoDeck.git" }),
+    { releaseRepos: ["zhanxin-xu/MotoDeck"] },
+    "releaseRepos normalizes GitHub URLs and deduplicates",
+  );
+  assert.ok(quotaPolicy({}, {}).disabled!.has("releases"), "chats without releaseRepos leave releases tools out of the prompt");
+  assert.ok(!quotaPolicy({ releaseRepos: ["zhanxin-xu/MotoDeck"] }, {}).disabled!.has("releases"), "chats with releaseRepos get releases tools");
   assert.deepEqual(
     profileChoices().features.map((f) => f.value),
     OPTIONAL_MODULES.map((m) => m.id),

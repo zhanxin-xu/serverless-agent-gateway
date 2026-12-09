@@ -8,6 +8,7 @@ const ACTIONS = {
   profile: "改了聊天设置",
   say: "代发消息",
   whisper: "悄悄话",
+  release_notify: "发版推送",
   reset: "重置上下文",
   unlock: "释放锁",
 };
@@ -17,6 +18,10 @@ function detail(entry) {
   if (Array.isArray(d.keys)) return h("span", { class: "tools" }, d.keys.map((k) => h("code", { class: "tag" }, k)));
   if (typeof d.text === "string") return d.voice ? `[语音] ${d.text}` : d.text;
   if (d.profile) return h("code", { class: "small" }, JSON.stringify(d.profile));
+  if (typeof d.repo === "string" && typeof d.tag === "string") {
+    const files = Array.isArray(d.assets) && d.assets.length ? ` · 附件 ${d.assets.join(", ")}` : "";
+    return `${d.repo} ${d.tag}${d.outcome ? ` (${d.outcome})` : ""}${files}`;
+  }
   if (d.version) return `v${d.version}`;
   return "";
 }

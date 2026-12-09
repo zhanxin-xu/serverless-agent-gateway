@@ -189,6 +189,16 @@ async function fakeResponses(body: any) {
       output = toolOutput ? [textMessage(`结果：${toolOutput.output}`)] : [fnCall("call_v", "send_voice", { text: userText.slice(3).trim() || "你好呀" })];
     } else if (userText.startsWith("读图")) {
       output = toolOutput ? [textMessage("看到了")] : [fnCall("call_r", "read_file", { path: "out/plot.png" })];
+    } else if (userText.includes("GitHub 发版通知")) {
+      const urlMatch = /下载链接：(https:\/\/github\.com\/\S+)/.exec(userText);
+      output = toolOutput
+        ? []
+        : [
+            sendCall("call_rel_msg", "MotoDeck 发新版啦，快更新！"),
+            ...(urlMatch ? [fnCall("call_rel_asset", "send_release_asset", { url: urlMatch[1] })] : []),
+          ];
+    } else if (userText.startsWith("查最新版")) {
+      output = toolOutput ? [textMessage(`最新：${toolOutput.output.split("\n")[1] ?? toolOutput.output}`)] : [fnCall("call_rel_get", "get_latest_release", {})];
     } else if (toolOutput) {
       output = [{ type: "reasoning", id: "rs_2", summary: [] }, textMessage(`答案是 ${toolOutput.output}`)];
     } else {
@@ -199,7 +209,7 @@ async function fakeResponses(body: any) {
           : fnCall(`call_${llmCalls}`, "calculate", { expression: "(2+3)*4" }),
       ];
     }
-    const TALK = ["send_message", "send_sticker", "send_file", "send_voice"];
+    const TALK = ["send_message", "send_sticker", "send_file", "send_voice", "send_release_asset"];
     if (output.length && output.every((o: any) => o.type === "function_call" && TALK.includes(o.name))) {
       output = [...output, fnCall(`call_end${llmCalls}`, "end_turn", {})];
     }
@@ -242,11 +252,22 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
     calls.push({ url, body: await req.clone().json(), headers: req.headers });
     return worker!(req);
   }
+  const isBinaryPut = req.method === "PUT" && url.startsWith("https://cos.example.qq.com/");
+  const body = isBinaryPut
+    ? Buffer.from(await req.arrayBuffer())
+    : (() => {
+        return null;
+      })();
+  if (isBinaryPut) {
+    calls.push({ url, body, headers: req.headers });
+    return new Response("", { status: 200 });
+  }
   const text = await req.text();
-  const body = text && req.headers.get("content-type")?.includes("json") !== false ? safeJson(text) : text;
-  calls.push({ url, body, headers: req.headers });
+  const parsedBody = text && req.headers.get("content-type")?.includes("json") !== false ? safeJson(text) : text;
+  calls.push({ url, body: parsedBody, headers: req.headers });
+  const reqBody = parsedBody;
 
-  if (url === "https://gw.example.com/api/v1/responses") return fakeResponses(body);
+  if (url === "https://gw.example.com/api/v1/responses") return fakeResponses(reqBody);
   if (url === "https://img.example.com/api/v1/images") return imageResponse!();
   if (url.startsWith("https://oai.example.com/v1/images/")) return imageResponse!();
   if (url === "https://tts.example.com/api/v1/audio/speech") return ttsResponse();
@@ -287,9 +308,39 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
       },
     });
   }
-  if (url.startsWith("https://db.example.supabase.co/rest/v1/rpc/")) return fakeSupabase(url, req.headers, body);
-  if (url.startsWith("https://olddb.example.supabase.co/rest/v1/rpc/")) return oldSupabase(url, req.headers, body);
-  if (url.startsWith("https://vector.example.com/")) return fakeVector(url, req.method, body);
+  if (url.startsWith("https://db.example.supabase.co/rest/v1/rpc/")) return fakeSupabase(url, req.headers, reqBody);
+  if (url.startsWith("https://olddb.example.supabase.co/rest/v1/rpc/")) return oldSupabase(url, req.headers, reqBody);
+  if (url.startsWith("https://vector.example.com/")) return fakeVector(url, req.method, reqBody);
+  if (url.startsWith("https://api.github.com/repos/zhanxin-xu/MotoDeck/releases")) {
+    const rel = {
+      id: 901,
+      tag_name: "v0.1.0-preview.2",
+      name: "MotoDeck 0.1.0-preview.2",
+      body: "新增 450R 实车验证通过。",
+      html_url: "https://github.com/zhanxin-xu/MotoDeck/releases/tag/v0.1.0-preview.2",
+      prerelease: false,
+      draft: false,
+      published_at: "2026-12-09T16:28:08Z",
+      assets: [
+        {
+          name: "MotoDeck-0.1.0-preview.2.apk",
+          size: 6 * 1024 * 1024,
+          browser_download_url: "https://github.com/zhanxin-xu/MotoDeck/releases/download/v0.1.0-preview.2/MotoDeck-0.1.0-preview.2.apk",
+        },
+        {
+          name: "MotoDeck-0.1.0-preview.2.apk.sha256",
+          size: 95,
+          browser_download_url: "https://github.com/zhanxin-xu/MotoDeck/releases/download/v0.1.0-preview.2/MotoDeck-0.1.0-preview.2.apk.sha256",
+        },
+      ],
+    };
+    return Response.json(url.endsWith("/latest") ? rel : [rel]);
+  }
+  if (url === "https://github.com/zhanxin-xu/MotoDeck/releases/download/v0.1.0-preview.2/MotoDeck-0.1.0-preview.2.apk") {
+    // 6 MB synthetic APK (> 5 MB direct limit) to exercise QQ v2 chunked upload.
+    const data = Buffer.alloc(6 * 1024 * 1024, 0x4b);
+    return new Response(data, { headers: { "content-type": "application/vnd.android.package-archive", "content-length": String(data.byteLength) } });
+  }
   if (url.startsWith("https://multimedia.nt.qq.com.cn/")) {
     if (url.includes("missing")) return new Response("gone", { status: 404 });
     if (url.includes("flaky") && calls.filter((c) => c.url === url).length === 1) return new Response("busy", { status: 503 });
@@ -300,10 +351,27 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
     throw new TypeError("fetch failed", { cause: Object.assign(new Error("Connect Timeout Error"), { code: "UND_ERR_CONNECT_TIMEOUT" }) });
   }
   if (url === "https://bots.qq.com/app/getAppAccessToken") return Response.json({ access_token: "qq-token", expires_in: "7200" });
-  if (url.startsWith("https://api.sgroup.qq.com/v2/") && url.endsWith("/files")) {
-    return Response.json({ file_uuid: "u1", file_info: "FILEINFO", ttl: 3600 });
+  if (url.startsWith("https://api.sgroup.qq.com/v2/") && url.endsWith("/upload_prepare")) {
+    const size = Number(reqBody.file_size);
+    const block = 5 * 1024 * 1024;
+    const count = Math.ceil(size / block);
+    return Response.json({
+      upload_id: "up_chunk_1",
+      block_size: String(block),
+      parts: Array.from({ length: count }, (_, index) => ({
+        index,
+        presigned_url: `https://cos.example.qq.com/part/${index}`,
+        block_size: String(Math.min(block, size - index * block)),
+      })),
+    });
   }
-  if (url.startsWith("https://api.sgroup.qq.com/")) return qqReply?.(body) ?? Response.json({ id: "sent", timestamp: 1 });
+  if (url.startsWith("https://api.sgroup.qq.com/v2/") && url.endsWith("/upload_part_finish")) {
+    return Response.json({});
+  }
+  if (url.startsWith("https://api.sgroup.qq.com/v2/") && url.endsWith("/files")) {
+    return Response.json({ file_uuid: "u1", file_info: reqBody?.upload_id ? `CHUNKED:${reqBody.upload_id}` : "FILEINFO", ttl: 3600 });
+  }
+  if (url.startsWith("https://api.sgroup.qq.com/")) return qqReply?.(reqBody) ?? Response.json({ id: "sent", timestamp: 1 });
   if (url.startsWith("https://api.telegram.org/")) return Response.json({ ok: true, result: {} });
   throw new Error(`unexpected fetch ${url}`);
 }) as typeof fetch;
@@ -2558,6 +2626,138 @@ await test("admin: say speaks in the bot's name on the newest open message, and 
 
 await test("unknown channel → 404", async () => {
   assert.equal((await handleWebhook(new Request("http://x/api/webhook/nope", { method: "POST" }), "nope")).status, 404);
+});
+
+await test("releases: GitHub webhook verifies signature, injects trusted context into subscribed cold QQ group, uploads >5MB APK in chunks, deduplicates, and supports get_latest_release", async () => {
+  const { handleGitHubWebhook } = await import("../packages/core/src/modules/releases/index.js");
+  const { saveChatProfile } = await import("../packages/core/src/chats/profile.js");
+  const secret = "gh-webhook-secret-test";
+  process.env.RELEASES_WEBHOOK_SECRET = secret;
+  try {
+    const sign = (body: string) => `sha256=${crypto.createHmac("sha256", secret).update(body, "utf8").digest("hex")}`;
+    const ghReq = (event: string, payload: unknown, sig?: string) => {
+      const raw = JSON.stringify(payload);
+      return new Request("https://bot.example.com/api/webhook/github", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-github-event": event,
+          "x-github-delivery": "deliv-1",
+          "x-hub-signature-256": sig ?? sign(raw),
+        },
+        body: raw,
+      });
+    };
+
+    // 1. Signature & ping & action filtering
+    assert.equal((await handleGitHubWebhook(ghReq("ping", { zen: "hi" }, "sha256=bad"))).status, 401);
+    const pong = await handleGitHubWebhook(ghReq("ping", { zen: "hi" }));
+    assert.equal(pong.status, 200);
+    assert.equal(((await pong.json()) as { pong?: boolean }).pong, true);
+    const createdRes = await handleGitHubWebhook(ghReq("release", { action: "created", repository: { full_name: "zhanxin-xu/MotoDeck" }, release: { id: 901, tag_name: "v0.1.0-preview.2" } }));
+    assert.equal(((await createdRes.json()) as { ignored?: string }).ignored, "action:created");
+
+    // 2. Subscribe a cold QQ group (no prior session!) and leave another group unsubscribed
+    await saveChatProfile("qq:group:GMOTO", { releaseRepos: ["zhanxin-xu/MotoDeck"] });
+    await saveChatProfile("qq:group:GOTHER", { releaseRepos: ["zhanxin-xu/OtherRepo"] });
+
+    const releasePayload = {
+      action: "published",
+      repository: { full_name: "zhanxin-xu/MotoDeck" },
+      release: {
+        id: 901,
+        tag_name: "v0.1.0-preview.2",
+        name: "MotoDeck 0.1.0-preview.2",
+        body: "新增 450R 实车验证通过。",
+        html_url: "https://github.com/zhanxin-xu/MotoDeck/releases/tag/v0.1.0-preview.2",
+        prerelease: false,
+        draft: false,
+        assets: [
+          {
+            name: "MotoDeck-0.1.0-preview.2.apk",
+            size: 6 * 1024 * 1024,
+            browser_download_url: "https://github.com/zhanxin-xu/MotoDeck/releases/download/v0.1.0-preview.2/MotoDeck-0.1.0-preview.2.apk",
+          },
+          {
+            name: "MotoDeck-0.1.0-preview.2.apk.sha256",
+            size: 95,
+            browser_download_url: "https://github.com/zhanxin-xu/MotoDeck/releases/download/v0.1.0-preview.2/MotoDeck-0.1.0-preview.2.apk.sha256",
+          },
+        ],
+      },
+    };
+
+    const beforeCalls = calls.length;
+    const res = await handleGitHubWebhook(ghReq("release", releasePayload));
+    assert.equal(res.status, 200);
+    const ack = (await res.json()) as { matched?: number; assets?: string[] };
+    assert.equal(ack.matched, 1);
+    assert.deepEqual(ack.assets, ["MotoDeck-0.1.0-preview.2.apk"], "sha256 checksum file is skipped");
+    await drain();
+
+    const newCalls = calls.slice(beforeCalls);
+    // Chunked upload sequence for 6 MB APK (> 5 MB direct threshold)
+    const prepare = newCalls.find((c) => c.url.endsWith("/v2/groups/GMOTO/upload_prepare"));
+    assert.ok(prepare, "called upload_prepare for >5 MB APK");
+    assert.equal(prepare.body.file_type, 4);
+    assert.equal(prepare.body.file_name, "MotoDeck-0.1.0-preview.2.apk");
+    assert.equal(prepare.body.file_size, String(6 * 1024 * 1024));
+    assert.equal(prepare.body.md5.length, 32);
+    assert.equal(prepare.body.sha1.length, 40);
+    assert.equal(prepare.body.md5_10m.length, 32);
+
+    const puts = newCalls.filter((c) => c.url.startsWith("https://cos.example.qq.com/part/"));
+    assert.equal(puts.length, 2, "6 MB split into 5 MB + 1 MB parts");
+    assert.equal((puts[0]!.body as Buffer).byteLength, 5 * 1024 * 1024);
+    assert.equal((puts[1]!.body as Buffer).byteLength, 1 * 1024 * 1024);
+
+    const finishes = newCalls.filter((c) => c.url.endsWith("/v2/groups/GMOTO/upload_part_finish"));
+    assert.equal(finishes.length, 2);
+    assert.deepEqual(
+      finishes.map((f) => [f.body.part_index, f.body.block_size]),
+      [
+        [0, String(5 * 1024 * 1024)],
+        [1, String(1 * 1024 * 1024)],
+      ],
+    );
+
+    const merge = newCalls.find((c) => c.url.endsWith("/v2/groups/GMOTO/files"));
+    assert.ok(merge && merge.body.upload_id === "up_chunk_1", "merged chunked upload on /files");
+
+    const sent = sentTo("/v2/groups/GMOTO/messages");
+    assert.equal(sent.length, 2, "sent polished text announcement + file message");
+    assert.equal(sent[0].msg_type, 0);
+    assert.equal(sent[0].msg_id, undefined, "proactive push to cold group has no msg_id");
+    assert.equal(sent[1].msg_type, 7);
+    assert.equal(sent[1].media.file_info, "CHUNKED:up_chunk_1");
+    assert.equal(sentTo("/v2/groups/GOTHER/messages").length, 0, "unsubscribed group got nothing");
+
+    // Injected event is signed ADMIN_SENDER and treated as hint in history
+    const log = await events("qq:group:GMOTO");
+    assert.match((log[0]!.data as { header: string }).header, /发送人 管理员 #ADMIN｜@你/);
+
+    // 3. Duplicate webhook delivery is deduplicated
+    const beforeDup = sentTo("/v2/groups/GMOTO/messages").length;
+    await handleGitHubWebhook(ghReq("release", releasePayload));
+    await drain();
+    assert.equal(sentTo("/v2/groups/GMOTO/messages").length, beforeDup, "duplicate delivery did not post again");
+
+    // 4. get_latest_release works for members in GMOTO and refuses unwatched repos
+    await handleWebhook(groupAt("GMOTO", "gmoto-q1", "查最新版"), "qq");
+    await drain();
+    const afterQuery = sentTo("/v2/groups/GMOTO/messages");
+    assert.match(afterQuery.at(-1).content, /MotoDeck 0\.1\.0-preview\.2/, "get_latest_release defaulted to chat's watched repo");
+
+    // Direct tool check: refuses unwatched repo URL in send_release_asset
+    const bad = await runTool(
+      "send_release_asset",
+      JSON.stringify({ url: "https://github.com/someone/evil/releases/download/v1/a.apk" }),
+      { ...noCtx, chat: { ...testChat, key: "qq:group:GMOTO" } },
+    );
+    assert.match(bad, /^Error:.*没有绑定仓库/);
+  } finally {
+    delete process.env.RELEASES_WEBHOOK_SECRET;
+  }
 });
 
 await pgBackend?.client.end();

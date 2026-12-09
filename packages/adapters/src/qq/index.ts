@@ -593,10 +593,12 @@ function filesTarget(message: InboundMessage): string {
 /** Direct base64 upload limit on /files; larger files use chunked upload (up to 200 MB). */
 const DIRECT_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 const CHUNKED_UPLOAD_MAX_BYTES = 200 * 1024 * 1024;
-/** QQ's documented prefix length for `md5_10m` deduplication in upload_prepare. */
-const MD5_10M_BYTES = 10_002_432;
-/** QQ transient BDH transfer error on upload_part_finish; worth one retry. */
-const ERR_PART_TRANSFER = 40093001;
+/** First 10 MiB used for `md5_10m` in upload_prepare (matches nonebot-adapter-qq). */
+const MD5_10M_BYTES = 10 * 1024 * 1024;
+/** QQ transient BDH transfer errors on upload_part_finish; worth retrying with backoff. */
+const RETRYABLE_PART_CODES = new Set([40093001, 850012]);
+/** Exported so tests can make retries instant. */
+export const partFinishRetry = { attempts: 4, delayMs: 3_000 };
 
 const hashHex = (alg: "md5" | "sha1", data: Uint8Array) => crypto.createHash(alg).update(data).digest("hex");
 
@@ -615,8 +617,15 @@ interface UploadPrepareResponse {
   upload_id?: string;
   block_size?: string | number;
   parts?: Array<{ index: number; presigned_url: string; block_size?: string | number }>;
+  upload_config?: { concurrency?: number; retry_delay?: number };
   /** Returned directly on an instant/deduplicated hit. */
   file_info?: string;
+}
+
+function isRetryablePartError(err: unknown): boolean {
+  const code = (err as { qqCode?: number }).qqCode;
+  if (code !== undefined && RETRYABLE_PART_CODES.has(code)) return true;
+  return err instanceof Error && /bdh need retry/i.test(err.message);
 }
 
 /**
@@ -631,7 +640,7 @@ async function uploadChunked(base: string, file: OutgoingFile): Promise<string> 
   const fileType = qqFileType(file.name);
   const prepared = await qqApi<UploadPrepareResponse>(`${base}/upload_prepare`, {
     file_type: fileType,
-    file_size: String(size),
+    file_size: size,
     file_name: file.name,
     md5: hashHex("md5", file.data),
     sha1: hashHex("sha1", file.data),
@@ -644,13 +653,20 @@ async function uploadChunked(base: string, file: OutgoingFile): Promise<string> 
 
   const defaultBlock = Number(prepared.block_size) || DIRECT_UPLOAD_MAX_BYTES;
   const parts = [...prepared.parts].sort((a, b) => a.index - b.index);
-  for (const part of parts) {
-    const offset = part.index * defaultBlock;
+  const retryDelayMs =
+    partFinishRetry.delayMs > 0 && prepared.upload_config?.retry_delay
+      ? Math.max(partFinishRetry.delayMs, prepared.upload_config.retry_delay * 1000)
+      : partFinishRetry.delayMs;
+
+  let offset = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i]!;
     const partSize = Number(part.block_size) || Math.min(defaultBlock, size - offset);
     const chunk = file.data.subarray(offset, Math.min(offset + partSize, size));
+    offset += chunk.byteLength;
+
     const putRes = await platformFetch(part.presigned_url, {
       method: "PUT",
-      headers: { "content-type": "application/octet-stream" },
       body: new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength),
     });
     if (!putRes.ok) {
@@ -660,15 +676,22 @@ async function uploadChunked(base: string, file: OutgoingFile): Promise<string> 
     const finishBody = {
       upload_id: prepared.upload_id,
       part_index: part.index,
-      block_size: String(chunk.byteLength),
+      block_size: chunk.byteLength,
       md5: hashHex("md5", chunk),
     };
-    try {
-      await qqApi(`${base}/upload_part_finish`, finishBody);
-    } catch (err) {
-      if ((err as { qqCode?: number }).qqCode !== ERR_PART_TRANSFER) throw err;
-      await new Promise((r) => setTimeout(r, 1_000));
-      await qqApi(`${base}/upload_part_finish`, finishBody);
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await qqApi(`${base}/upload_part_finish`, finishBody);
+        break;
+      } catch (err) {
+        if (!isRetryablePartError(err)) throw err;
+        if (attempt >= partFinishRetry.attempts) {
+          // A BDH upload failure is specific to this file, not a total QQ outage: throw a plain Error so the model can still send a text fallback.
+          throw new Error(err instanceof Error ? err.message : String(err), { cause: err });
+        }
+        console.warn(`[qq] upload_part_finish part ${part.index} attempt ${attempt} needs retry: ${err instanceof Error ? err.message : String(err)}`);
+        if (retryDelayMs > 0) await new Promise((r) => setTimeout(r, retryDelayMs * attempt));
+      }
     }
   }
 

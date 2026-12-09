@@ -357,15 +357,20 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
     const count = Math.ceil(size / block);
     return Response.json({
       upload_id: "up_chunk_1",
-      block_size: String(block),
-      parts: Array.from({ length: count }, (_, index) => ({
-        index,
-        presigned_url: `https://cos.example.qq.com/part/${index}`,
-        block_size: String(Math.min(block, size - index * block)),
+      block_size: block,
+      // Real QQ returns 1-based part indices.
+      parts: Array.from({ length: count }, (_, i) => ({
+        index: i + 1,
+        presigned_url: `https://cos.example.qq.com/part/${i + 1}`,
+        block_size: Math.min(block, size - i * block),
       })),
     });
   }
   if (url.startsWith("https://api.sgroup.qq.com/v2/") && url.endsWith("/upload_part_finish")) {
+    // Simulate a transient 850012 BDH retry on the first part_finish call.
+    if (reqBody.part_index === 1 && calls.filter((c) => c.url === url && c.body?.part_index === 1).length === 1) {
+      return Response.json({ message: "large file upload, bdh need retry", code: 850012, err_code: 850012 }, { status: 500 });
+    }
     return Response.json({});
   }
   if (url.startsWith("https://api.sgroup.qq.com/v2/") && url.endsWith("/files")) {
@@ -398,7 +403,9 @@ const { evaluate } = await import("../packages/core/src/modules/basics/tools.js"
 const { messageHeader } = await import("../packages/core/src/channels/format.js");
 const { getStore, resetStore } = await import("../packages/core/src/store/index.js");
 const { PostgresStore, supabaseConfig } = await import("../packages/adapters/src/supabase/index.js");
-const qqHint = (await import("../packages/adapters/src/qq/index.js")).qqAdapter.promptHint!;
+const qqMod = await import("../packages/adapters/src/qq/index.js");
+const qqHint = qqMod.qqAdapter.promptHint!;
+qqMod.partFinishRetry.delayMs = 5;
 const { config } = await import("../packages/core/src/config.js");
 const { chatModelCapability } = await import("../packages/core/src/modules/model/capability.js");
 const { use } = await import("../packages/core/src/modules/capability.js");
@@ -2701,7 +2708,7 @@ await test("releases: GitHub webhook verifies signature, injects trusted context
     assert.ok(prepare, "called upload_prepare for >5 MB APK");
     assert.equal(prepare.body.file_type, 4);
     assert.equal(prepare.body.file_name, "MotoDeck-0.1.0-preview.2.apk");
-    assert.equal(prepare.body.file_size, String(6 * 1024 * 1024));
+    assert.equal(prepare.body.file_size, 6 * 1024 * 1024);
     assert.equal(prepare.body.md5.length, 32);
     assert.equal(prepare.body.sha1.length, 40);
     assert.equal(prepare.body.md5_10m.length, 32);
@@ -2712,12 +2719,13 @@ await test("releases: GitHub webhook verifies signature, injects trusted context
     assert.equal((puts[1]!.body as Buffer).byteLength, 1 * 1024 * 1024);
 
     const finishes = newCalls.filter((c) => c.url.endsWith("/v2/groups/GMOTO/upload_part_finish"));
-    assert.equal(finishes.length, 2);
+    assert.equal(finishes.length, 3, "part 1 retried once on 850012, then part 2 succeeded");
     assert.deepEqual(
       finishes.map((f) => [f.body.part_index, f.body.block_size]),
       [
-        [0, String(5 * 1024 * 1024)],
-        [1, String(1 * 1024 * 1024)],
+        [1, 5 * 1024 * 1024],
+        [1, 5 * 1024 * 1024],
+        [2, 1 * 1024 * 1024],
       ],
     );
 

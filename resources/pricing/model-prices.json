@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-10",
   "sources": [
     {
       "name": "curated",
@@ -10,13 +10,13 @@
       "name": "langfuse",
       "repo": "langfuse/langfuse",
       "path": "worker/src/constants/default-model-prices.json",
-      "commit": "1821636f907edf0629b3a1721cbd7d8865f60f0e"
+      "commit": "c633a99bafdea6bc6936357057ebec6f5fa4bada"
     },
     {
       "name": "litellm",
       "repo": "BerriAI/litellm",
       "path": "model_prices_and_context_window.json",
-      "commit": "dd2fdfc0ee0bf46acdf2024f6d70a6c23a7e4821"
+      "commit": "6a1a4ee5837bec1cff7b73c157befa8d22f6e18a"
     }
   ],
   "models": [
@@ -4717,7 +4717,7 @@
       "match": "(?i)^(openai/)?(gpt-5.6-sol)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-12-02）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-5.6-sol"
       ],
@@ -4843,7 +4843,7 @@
       "match": "(?i)^(openai/)?(gpt-5.6-terra)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-09-25）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-5.6-terra"
       ],
@@ -4969,7 +4969,7 @@
       "match": "(?i)^(openai/)?(gpt-5.6-luna)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-09-25）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-5.6-luna"
       ],
@@ -5095,7 +5095,7 @@
       "match": "(?i)^(openai/)?(gpt-5.6-cyber)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-11-10）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-5.6-cyber"
       ],
@@ -5133,7 +5133,7 @@
       "match": "(?i)^(openai/)?(gpt-6\\.2-astra)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-11-18）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-6.2-astra"
       ],
@@ -5259,7 +5259,7 @@
       "match": "(?i)^(openai/)?(gpt-6\\.2-sol)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-11-18）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-6.2-sol"
       ],
@@ -5385,7 +5385,7 @@
       "match": "(?i)^(openai/)?(gpt-6-astra)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-09-30）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-6-astra"
       ],
@@ -5554,7 +5554,7 @@
       "match": "(?i)^(openai/)?(gpt-6-cyber)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-12-06）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-6-cyber"
       ],
@@ -5592,7 +5592,7 @@
       "match": "(?i)^(openai/)?(gpt-6-sol)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-09-25）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-6-sol"
       ],
@@ -5718,7 +5718,7 @@
       "match": "(?i)^(openai/)?(gpt-6.1-sol)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-11-04）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-6.1-sol"
       ],
@@ -5887,7 +5887,7 @@
       "match": "(?i)^(openai/)?(gpt-6.1-terra)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-10-27）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-6.1-terra"
       ],
@@ -6013,7 +6013,7 @@
       "match": "(?i)^(openai/)?(gpt-6-luna)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-09-25）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-6-luna"
       ],
@@ -7140,7 +7140,7 @@
       "match": "(?i)^(openai/)?(gpt-6\\.2-astra-law)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-12-01）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-6.2-astra-law"
       ],
@@ -7216,7 +7216,7 @@
       "match": "(?i)^(openai/)?(gpt-6\\.2-astra-healthcare)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-12-01）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-6.2-astra-healthcare"
       ],
@@ -7299,7 +7299,7 @@
       "match": "(?i)^(openai/)?(gpt-6\\.2-sol-healthcare)$",
       "unit": "mtok",
       "currency": "USD",
-      "source": "langfuse default-model-prices.json（2026-12-01）",
+      "source": "langfuse default-model-prices.json（2026-12-10）",
       "examples": [
         "gpt-6.2-sol-healthcare"
       ],

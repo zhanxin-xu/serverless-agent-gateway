@@ -111,7 +111,7 @@ QQ 频道（`AT_MESSAGE_CREATE` / `DIRECT_MESSAGE_CREATE`）只按官方文档�
 | 内容 | 上传方式 |
 |---|---|
 | 表情包 | 传图片 URL（`file_type: 1`），`file_info` 会缓存复用 |
-| 工作区文件 | 直接上传文件内容（`file_data`，base64，5 MB 以内），`file_type` 按扩展名判断：png/jpg/gif 是图片，mp4 是视频，mp3/wav/silk 是语音，其他是文件 |
+| 工作区文件 / 发布附件 | 5 MB 以内直接通过 `file_data`（base64）上传；超过 5 MB（最大 200 MB，如 GitHub Release 安装包）自动走 QQ v2 大文件分片上传（含 `md5_10m` 校验与 BDH 错误重试）。`file_type` 按扩展名判断：png/jpg/gif 是图片，mp4 是视频，mp3/wav/silk 是语音，其他是文件 |
 
 频道里的表情包直接在消息中带 `image: url`；频道不支持发文件。
 
@@ -167,6 +167,7 @@ curl -X POST https://<域名>/api/webhook/http \
 | `sendVoice(message, voice)` | 否 | 发平台能直接播放的语音。不实现时发 WAV 文件，不能发文件就发文字 |
 | `sendMentions(message, parts)` | 否 | 发一条真正 @ 人的群消息。不实现时把 @ 写成“@昵称” |
 | `canPush(replyContext)` | 否 | 回复窗口关闭后，还能不能主动推送到这个聊天。不实现时不推送 |
+| `pushContext(conversationId)` | 否 | 为长时间无消息的聊天构造主动推送上下文（如 GitHub 发版推送）。不实现时仅能复用未过期的被动回复窗口 |
 | `typing(message)` | 否 | 显示"正在输入" |
 | `promptHint` | 否 | 追加到系统提示词后面的格式要求，例如"不要用 Markdown" |
 | `maxRepliesPerMessage` | 否 | 平台对一条消息最多允许几次回复（QQ 是 5）。不设置时用网关默认的 5 次，防止模型刷屏 |

@@ -113,7 +113,7 @@ export interface ToolDefinition {
 /**
  * What the model must do this call: call some tool, call none, or call this
  * one. A provider maps it onto what its protocol can express; where it can't
- * force a tool, it asks, and the loop falls back on plain text (src/agent/loop.ts).
+ * force a tool, it asks, and the loop falls back on plain text (packages/core/src/agent/loop.ts).
  */
 export type ToolChoice = "required" | "none" | { tool: string };
 

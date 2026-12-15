@@ -169,6 +169,7 @@ MODEL_GEMINI_EXTRA_BODY='{"config":{"thinkingConfig":{"includeThoughts":true}}}'
 | `MODULE_SANDBOX` | `on`（默认）、`off` | 沙盒 |
 | `MODULE_IMAGE` | `on`（默认）、`off` | 画图 |
 | `MODULE_VOICE` | `on`（默认）、`off` | 语音 |
+| `MODULE_RELEASES` | `on`（默认）、`off` | 发版推送（GitHub Releases） |
 
 ## 模块用哪家服务
 
@@ -251,3 +252,15 @@ MODEL_GEMINI_EXTRA_BODY='{"config":{"thinkingConfig":{"includeThoughts":true}}}'
 | `VOICE_OPENROUTER_INSTRUCTIONS` | 空 | 对应接口的 `instructions`：每条语音都带的语气，例如 `软萌可爱的小女孩`。模型调用时给的 `instructions` 会接在后面 |
 | `VOICE_OPENROUTER_EXTRA_BODY` | 空 | [请求体覆盖](#请求体覆盖)，例如 `{"speed":1.1}` |
 | `VOICE_OPENROUTER_TIMEOUT_MS` | `120000` | 单次请求的超时时间（毫秒），临近函数时限时会自动缩短 |
+
+## 发版推送
+
+发版推送模块监听 `POST /api/webhook/github` 的 GitHub Releases 回调，并向模型提供 `get_latest_release` 和 `send_release_asset` 两个工具。配置 `RELEASES_WEBHOOK_SECRET` 后启用；在管理端各个聊天的设置里填写订阅的 GitHub 仓库（`owner/repo`）即可生效。
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `RELEASES_WEBHOOK_SECRET` | 空 | GitHub Webhook 的 Secret，用于验证 `X-Hub-Signature-256`（HMAC-SHA256）签名 |
+| `RELEASES_GITHUB_TOKEN` | 空 | 可选，用于访问私有仓库或提高 GitHub API 查最新版本的速率限制（需 Contents 只读权限） |
+| `RELEASES_INCLUDE_PRERELEASE` | `yes` | 是否推送与查询 Pre-release 预览版：`yes`（包含）或 `no`（仅正式版） |
+| `RELEASES_ASSET_PATTERNS` | `*.apk,*.zip,*.exe,*.msi,*.dmg,*.AppImage,*.deb,*.rpm,*.tar.gz,*.ipa` | 逗号分隔的通配符，筛选要直发的安装包附件（自动忽略 `.sha256` / `.sig` 等校验文件）；留空则匹配全部非校验附件 |
+| `RELEASES_MAX_ASSET_MB` | `100` | 单个发布附件直发的大小上限（MB），超限时仅提供下载链接（QQ 官方硬上限为 200 MB） |

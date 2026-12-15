@@ -18,6 +18,7 @@
 | 语音 | `send_voice` | 用大肥鱼的声音发一条语音 | 语音服务配置好了（`VOICE_OPENROUTER_API_KEY`） |
 | 长期记忆 | `remember` / `recall` / `forget` | 长期记忆 | 记忆存储配置好了（Upstash Vector） |
 | 沙盒 | `bash` / `read_file` / `write_file` / `send_file` / `save_attachment` | 沙盒工作区 | 部署在 Vercel 上，或本地有 `VERCEL_OIDC_TOKEN` |
+| 发版推送 | `get_latest_release` / `send_release_asset` | 查询关联仓库最新 GitHub Release、下载并发送安装包 | 配置了 `RELEASES_WEBHOOK_SECRET` |
 
 每个聊天还能在管理端的“设置与额度”里关掉某些模块，关掉后它的工具和说明都不会出现在这个聊天的请求里。
 
@@ -137,6 +138,15 @@ npx tsx --conditions=source scripts/sandbox-smoke.ts
 ```
 
 它会创建一块临时盘、跑几条命令、读写文件，最后把盘删掉。
+
+## 发版推送
+
+模块在 [`packages/core/src/modules/releases/`](../packages/core/src/modules/releases/)，不依赖沙盒，配置 `RELEASES_WEBHOOK_SECRET` 后启用（见[配置参考](configuration.md#发版推送)）。
+
+- **Webhook 推送**：在 GitHub 仓库的 **Settings → Webhooks** 添加 `POST https://<域名>/api/webhook/github`（`application/json`，事件勾选 **Releases**，填入相同的 `RELEASES_WEBHOOK_SECRET`）。网关用 HMAC-SHA256 验签，只处理 `action: "published"`（避免和 `released` 重复），按聊天和版本号去重。
+- **按聊天订阅**：在管理端聊天的“设置与额度”里配置该聊天关联的 GitHub 仓库（`owner/repo` 或完整 URL）。收到新版本时，网关会以管理员悄悄话的形式唤醒对应聊天的 agent，由机器人用自己的语气润色更新说明，并调用 `send_release_asset` 把匹配规则的安装包直接发到聊天里；如果聊天刚有过消息会复用被动回复窗口，长时间无消息则自动走主动推送。
+- **群友主动查询**：群友询问最新版本或要安装包时，模型调用 `get_latest_release`（仅限当前聊天配置的仓库）拉取最新版本和附件列表，再按需调用 `send_release_asset` 发送文件。
+- **大小与安全限制**：`send_release_asset` 只允许下载当前聊天所订阅仓库的 Release 附件，超过 `RELEASES_MAX_ASSET_MB`（默认 100 MB）或发送失败时改为附上发布页/下载链接。QQ 渠道支持大文件分片上传（> 5 MB 至 200 MB）。
 
 ## 表情包
 

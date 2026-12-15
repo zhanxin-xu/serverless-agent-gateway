@@ -83,7 +83,7 @@ export const PROTOCOLS = {
   "anthropic-messages": {
     load: async () => (await import("@earendil-works/pi-ai/api/anthropic-messages")).stream as StreamFunction,
     // Forcing a tool turns thinking off, and errors on models that think by default: the model is
-    // asked instead (the default, "auto"), and a plain-text answer ends the turn (src/agent/loop.ts).
+    // asked instead (the default, "auto"), and a plain-text answer ends the turn (packages/core/src/agent/loop.ts).
     // Keeping tool_choice the same on every call also keeps the cached messages valid.
     toolChoice: (choice) => (choice === "none" ? "none" : undefined),
     // Anthropic's per-user identity is metadata.user_id.

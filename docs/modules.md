@@ -24,6 +24,7 @@
 | 沙盒 `sandbox` | | 沙盒服务 | Vercel Sandbox | — | `bash` `read_file` `write_file` `send_file` `save_attachment` | — |
 | 画图 `image` | | 画图服务 | OpenRouter Image API、OpenAI Image API | 沙盒 | `generate_image` `get_image_key_limit` | 画图（张） |
 | 语音 `voice` | | 语音服务 | OpenAI 兼容语音接口 | — | `send_voice` | 语音（条） |
+| 发版推送 `releases` | | — | — | — | `get_latest_release` `send_release_asset` | — |
 
 核心模块不能关；依赖能力的核心模块只有模型，它是新手引导的第一步（`setup: "required"`），没配好整个机器人都不工作。
 

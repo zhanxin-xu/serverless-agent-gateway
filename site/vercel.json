@@ -11,7 +11,7 @@
       ]
     },
     {
-      "source": "/(styles\\.css|main\\.js|logo(?:-100|-200)?\\.(?:webp|png)|og\\.png|favicon\\.(?:ico|png)|apple-touch-icon\\.png)",
+      "source": "/(styles\\.css|main\\.js|favicon\\.ico|.*\\.(?:webp|png|woff2))",
       "headers": [
         {
           "key": "Cache-Control",

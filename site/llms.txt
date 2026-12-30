@@ -30,6 +30,7 @@
 - **沙盒工作区**：在 Vercel Sandbox 里跑 bash、Python、Node，每个聊天有一块自己的持久盘，能读图、能把文件发回聊天。
 - **画图、修图**：通过 OpenRouter 或 OpenAI 的 Image API 生成图片，可以把群友发来的照片当参考图来改。
 - **发语音**：用固定的嗓音把文字念出来，支持用 `[语气]` 指挥演绎，在 QQ 里是能直接播放的语音条。
+- **发版播报**：聊天关联 GitHub 仓库后，`POST /api/webhook/github` 收到 Release 回调就唤起机器人，讲更新要点，并把安装包发到聊天里（QQ 单个文件最大 200 MB）。
 - **四种模型协议**：通过 pi-ai 支持 OpenAI Responses、OpenAI Chat Completions、Anthropic Messages、Google Gemini，默认走 OpenRouter。思维链整个回传，请求体可以按层级覆盖任意字段（锁定供应商、设置推理强度等）。
 - **上下文自动压缩**：上下文用到预算（默认 20 万 token）的 80% 时自动压缩成摘要。
 - **花费上限**：模型和画图各有每日、每月的花费上限（美元），每个聊天还能单独设每日额度。只报 token、不报金额的调用按仓库自带的模型价目表计价，价目表每天自动同步。

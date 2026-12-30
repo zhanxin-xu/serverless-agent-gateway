@@ -12,6 +12,9 @@ All notable changes to `serverless-agent-gateway` are documented in this file.
 - **3-Package Workspace Architecture**: Split codebase into `@gateway/core`, `@gateway/adapters`, and `@gateway/vercel` with automated module boundary, load-order, store contract, and 4-protocol LLM test suites.
 - **Automated Model Pricing Sync**: Daily GitHub Actions workflow syncing model pricing data from Langfuse and LiteLLM into `resources/pricing/model-prices.json`.
 
+### Changed
+- **Project Site Redesign**: `site/` rebuilt around the sample persona: what the bot can do is told as an annotated group chat, the console is shown in real screenshots, and headings use a subset of Smiley Sans (`scripts/site-font.py`).
+
 ### Fixed
 - **MIT License Detection**: Removed non-standard trailing note (with stale pre-monorepo path) from `LICENSE` so GitHub cleanly detects `MIT` license metadata.
 - **Security Dependencies**: Resolved `cross-spawn` (critical) and `ws` (high) audit advisories via lockfile updates.

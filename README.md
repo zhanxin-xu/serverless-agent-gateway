@@ -20,7 +20,7 @@ A serverless, multi-channel AI agent gateway built for Vercel Functions. Webhook
 
 The repository includes a sample persona ("Dafeiyu" / 大肥鱼) to demonstrate custom voice cloning, image self-reference, and stickers; see [Customization](#customization) to swap in your own persona or modules.
 
-Website: [serverless-agent.cnday.cn](https://serverless-agent.cnday.cn) (source in [`site/`](site/), deployed as an independent Vercel project).
+Website: [serverless-agent.cnday.cn](https://serverless-agent.cnday.cn) (source in [`site/`](site/), published to Cloudflare Pages with `scripts/deploy-site.sh`).
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzhanxin-xu%2Fserverless-agent-gateway&env=MODEL_OPENROUTER_API_KEY&envDescription=API%20key%20for%20the%20chat%20model%20(OpenRouter%20by%20default))
 

@@ -28,17 +28,18 @@ const moduleSwitch = (m, onChanged) =>
 
 // ── The list ──
 
-function moduleRow(m, reload) {
+function moduleCard(m, reload) {
   const cap = m.capability;
   const selected = cap?.providers.find((p) => p.id === cap.selected);
   const off = m.switch && !m.switch.on;
   return h(
     "div",
-    { class: "mod" },
-    h("div", { class: "mod-name" }, h("a", { href: `#/modules/${m.id}` }, m.label), moduleState(m), cap && selected ? h("span", { class: "faint small" }, `${cap.label}：${selected.label}`) : null),
+    { class: `mod${off ? " off" : ""}` },
+    h("div", { class: "mod-name" }, h("a", { href: `#/modules/${m.id}` }, m.label), moduleState(m)),
+    h("div", { class: "mod-end" }, m.switch ? moduleSwitch(m, reload) : null),
     h("p", null, m.summary),
     !off && !m.ok && m.reason ? h("p", { class: "why" }, `未就绪：${m.reason}`) : null,
-    h("div", { class: "mod-end" }, m.switch ? moduleSwitch(m, reload) : null, h("a", { class: "btn btn-small", href: `#/modules/${m.id}` }, "配置")),
+    h("div", { class: "mod-foot" }, h("span", { class: "faint small" }, cap && selected ? `${cap.label}：${selected.label}` : ""), h("a", { class: "btn btn-small", href: `#/modules/${m.id}` }, "配置")),
   );
 }
 
@@ -52,8 +53,8 @@ async function renderList(main, app) {
       title: "模块",
       sub: "机器人的每样本事是一个模块：一组工具，加上告诉模型怎么用它们的一段说明。打开并配好的模块，它的工具和说明才会出现在发给模型的请求里；每个聊天还能在“设置与额度”里单独关掉。",
     }),
-    section("核心", "少了它们机器人没法工作", h("div", { class: "panel" }, modules.filter((m) => m.core).map((m) => moduleRow(m, reload)))),
-    section("可选", `${optional.filter((m) => m.ok).length} / ${optional.length} 个已开启`, h("div", { class: "panel" }, optional.map((m) => moduleRow(m, reload)))),
+    section("核心", "少了它们机器人没法工作", h("div", { class: "mods" }, modules.filter((m) => m.core).map((m) => moduleCard(m, reload)))),
+    section("可选", `${optional.filter((m) => m.ok).length} / ${optional.length} 个已开启`, h("div", { class: "mods" }, optional.map((m) => moduleCard(m, reload)))),
   );
 }
 

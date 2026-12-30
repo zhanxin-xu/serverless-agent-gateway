@@ -1,6 +1,6 @@
 // How a chat is named and shown, shared by the chat list and the chat page.
-// Names and labels come from the server (GET chats / chat); only colors are decided here.
-import { pill } from "./dom.js";
+// Names and labels come from the server (GET chats / chat); only colors and faces are decided here.
+import { h, pill } from "./dom.js";
 
 /** The color of each reply mode's pill. */
 const MODE_COLORS = { normal: "ok", mention: "info", record: "mute", block: "bad" };
@@ -27,3 +27,17 @@ export function chatName(c) {
   const id = c.chat.split(":").at(-1);
   return id.length > 10 ? `${id.slice(0, 10)}…` : id;
 }
+
+/** The bot's picture beside its lines. */
+export const botFace = () => h("img", { class: "face", src: "/admin/logo.webp", alt: "", width: 36, height: 36 });
+
+/** A person's or a chat's stand-in picture: the first character of the name, on a color that stays theirs (platforms give no pictures). */
+export function face(name, { key = name, group = false } = {}) {
+  let sum = 0;
+  for (const c of String(key)) sum = (sum * 31 + c.codePointAt(0)) >>> 0;
+  const first = [...String(name).replace(/^[^\p{L}\p{N}]+/u, "")][0] ?? "?";
+  return h("span", { class: `face face-${sum % 6}${group ? " group" : ""}`, "aria-hidden": "true" }, first.toUpperCase());
+}
+
+/** A chat's face: a DM has the person's, as beside their lines; a group without a name goes by who talked last. */
+export const chatFace = (c) => face(c.profile?.title || (c.speakers?.length ? personName(c.speakers[0]) : chatName(c)), { key: (c.chatType === "private" && c.speakers?.[0]) || c.chat, group: c.chatType === "group" });

@@ -1,6 +1,6 @@
 /** Chats: the list, one chat's history and events, its settings, and acting in it. */
 import { chatRef } from "../../llm/end-user.js";
-import { channel as channelNamed, host } from "../../composition.js";
+import { channel as channelNamed, host, persona } from "../../composition.js";
 import { daysBefore, utcDay } from "../../chats/day.js";
 import { historyAfter, historyBefore } from "../../chats/history.js";
 import { ambientInterval, chatEnabled, parseProfile, profileChoices, replyMode, saveChatProfile, validateProfile } from "../../chats/profile.js";
@@ -8,6 +8,7 @@ import { quotaPolicy } from "../../chats/usage.js";
 import { config } from "../../config.js";
 import { arrivedMidStep, modelSees } from "../../conversation/derive.js";
 import type { SessionEvent } from "../../conversation/events.js";
+import { stickerUrl } from "../../modules/chat/tools.js";
 import { Toolset } from "../../modules/registry.js";
 import { assemble } from "../../prompt/assemble.js";
 import { getStore, type ChatSummary, type StoredEvent } from "../../store/index.js";
@@ -126,6 +127,20 @@ export const chatRoutes: Route[] = [
           : await getStore().recentEvents(chat, seqParam(req, "before") ?? Number.MAX_SAFE_INTEGER, limitParam(req));
       const events = [...page.events].sort((a, b) => a.seq - b.seq);
       return { session: page.session, events: asModelReads(events) };
+    },
+  },
+  {
+    method: "GET",
+    // One of her stickers, by name, for the history: the page's CSP keeps images on this origin, so it's fetched here.
+    path: "sticker",
+    async handler(req) {
+      const { stickers } = persona();
+      const url = stickers && stickerUrl(stickers, req.query.get("name") ?? "");
+      if (!url) throw new HttpError(404, "没有这个表情包");
+      const image = await fetch(url, { signal: AbortSignal.timeout(10_000) }).catch(() => undefined);
+      const type = image?.headers.get("content-type") ?? "";
+      if (!image?.ok || !/^image\/(gif|webp|png|jpeg)\b/.test(type)) throw new HttpError(502, "取不到这个表情包的图片");
+      return new Response(image.body, { headers: { "content-type": type, "cache-control": "private, max-age=604800", "x-content-type-options": "nosniff" } });
     },
   },
   { method: "GET", path: "chat/reply-window", handler: (req) => replyWindow(chatParam(req)) },

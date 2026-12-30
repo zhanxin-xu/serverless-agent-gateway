@@ -2,7 +2,7 @@
 import { api } from "./api.js";
 import { ago, every, fill, fmtInt, fmtUsd, h, meter, pageHead, pill } from "./dom.js";
 import { icon } from "./icons.js";
-import { chatKind, chatName, modePill, speakersText } from "./labels.js";
+import { chatFace, chatKind, chatName, modePill, speakersText } from "./labels.js";
 
 function quotaCell(c) {
   const limit = c.profile?.quota?.cost_usd;
@@ -38,7 +38,7 @@ export async function renderChats(main) {
             return h(
               "tr",
               { class: "clickable", onClick: (e) => e.target.closest("a") || (location.hash = href) },
-              h("td", null, h("a", { class: "name", href }, chatName(c)), h("span", { class: "sub" }, speakers ? `最近：${speakers}` : h("span", { class: "mono" }, c.chat))),
+              h("td", null, h("div", { class: "who-cell" }, chatFace(c), h("div", null, h("a", { class: "name", href }, chatName(c)), h("span", { class: "sub" }, speakers ? `最近：${speakers}` : h("span", { class: "mono" }, c.chat))))),
               h("td", { class: "nowrap" }, chatKind(c)),
               h("td", { class: "nowrap" }, modePill(c), c.locked ? [" ", pill("info", "运行中")] : null),
               h("td", { class: "num" }, fmtInt(c.usage?.turns)),

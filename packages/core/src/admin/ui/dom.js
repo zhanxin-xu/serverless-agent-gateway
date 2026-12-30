@@ -99,7 +99,13 @@ export function fmtAgo(ms) {
 export const ago = (ms) => h("span", { class: "nowrap", title: ms ? new Date(ms).toLocaleString("zh-CN") : null }, fmtAgo(ms));
 
 const num = (n) => Number(n) || 0;
-export const fmtUsd = (n) => `$${num(n).toFixed(num(n) < 1 ? 3 : 2)}`;
+/** "$1.24", "$0.031"; a call costs fractions of a cent, so small amounts keep a digit that says something. */
+export function fmtUsd(n) {
+  const usd = num(n);
+  if (usd === 0) return "$0";
+  if (usd < 0.0001) return "<$0.0001";
+  return `$${usd.toFixed(usd < 0.01 ? 4 : usd < 1 ? 3 : 2)}`;
+}
 export const fmtInt = (n) => num(n).toLocaleString("zh-CN");
 export const fmtTokens = (n) => (num(n) >= 1_000_000 ? `${(num(n) / 1_000_000).toFixed(2)}M` : num(n) >= 1000 ? `${(num(n) / 1000).toFixed(1)}k` : String(num(n)));
 

@@ -46,11 +46,11 @@ async function withPreloads(page: Buffer): Promise<Buffer> {
 /** Files never change within a deployment: each is read and hashed once per instance. */
 const files = new Map<string, Promise<{ body: Buffer; etag: string }>>();
 
-/** The console's logo and icon: the persona's picture, small. Only a file in the deployment (not a URL: CSP keeps images on this origin). */
+/** The console's logo and icon: the persona's avatar, else her picture, small. Only a file in the deployment (not a URL: CSP keeps images on this origin). */
 async function logo(): Promise<Buffer> {
-  const picture = persona().picture;
+  const picture = persona().avatar ?? persona().picture;
   if (!picture || /^https?:\/\//i.test(picture)) throw new Error("no local picture");
-  return sharp(await readFile(deploymentFile(picture))).resize(128, 128, { fit: "cover", position: "top" }).webp().toBuffer();
+  return sharp(await readFile(deploymentFile(picture))).resize(256, 256, { fit: "cover", position: "top" }).webp().toBuffer();
 }
 
 function load(name: string) {

@@ -1,9 +1,9 @@
-// One chat (#/chat/<chat>/<tab>): its history with the composer, its event log, and its settings.
+// One chat (#/chat/<chat>/<tab>), with the others down the left: its history with the composer, its event log, and its settings.
 import { api, ApiError } from "./api.js";
-import { action, confirmAction, copy, empty, every, fill, fmtClock, fmtDay, fmtHm, fmtTokens, fmtUsd, h, pill, section, switchButton, tabs, toast } from "./dom.js";
+import { action, confirmAction, copy, empty, every, fill, fmtAgo, fmtClock, fmtDay, fmtHm, fmtTokens, fmtUsd, h, pill, section, switchButton, tabs, toast } from "./dom.js";
 import { pending } from "./form.js";
 import { icon } from "./icons.js";
-import { chatKind, chatName, modePill, speakersText } from "./labels.js";
+import { botFace, chatFace, chatKind, chatName, face, modePill, speakersText } from "./labels.js";
 
 /** The bot's name in this chat's lines and placeholders (the composed persona's, set when the view opens). */
 let BOT = "机器人";
@@ -13,9 +13,53 @@ const TABS = [
   ["settings", "设置与额度"],
 ];
 
+/** Where the list of chats was scrolled to: going from one chat to the next draws the page again. */
+let railTop = 0;
+
+/** The chats, most recently active first; each opens on the tab that's open now. */
+function renderRail(chat, tab, first) {
+  const list = h("nav", { class: "rail-list", "aria-label": "聊天列表", onScroll: () => (railTop = list.scrollTop) });
+  const count = h("a", { href: "#/chats", class: "small" });
+  const draw = (chats) => {
+    count.textContent = `全部 ${chats.length} 个`;
+    fill(
+      list,
+      chats.map((c) =>
+        h(
+          "a",
+          {
+            href: `#/chat/${encodeURIComponent(c.chat)}/${tab}`,
+            class: `rail-item${c.chat === chat ? " on" : ""}${c.enabled === false ? " off" : ""}`,
+            "aria-current": c.chat === chat ? "page" : null,
+          },
+          chatFace(c),
+          h("b", null, chatName(c)),
+          h("time", null, c.lastActiveAt ? fmtAgo(c.lastActiveAt) : ""),
+          h("small", null, (c.chatType === "group" && speakersText(c)) || chatKind(c)),
+          c.locked ? h("span", { class: "dot run", title: "运行中" }) : null,
+        ),
+      ),
+    );
+  };
+  draw(first);
+  // Once it's on screen.
+  setTimeout(() => (list.scrollTop = railTop), 0);
+  return {
+    el: h("aside", { class: "rail" }, h("div", { class: "rail-head" }, h("h2", null, "聊天"), count), list),
+    stop: every(15_000, async () => {
+      const chats = await api.get("chats");
+      // Someone is on it with the keyboard: drawing it again would lose their place.
+      if (list.contains(document.activeElement)) return;
+      const top = list.scrollTop;
+      draw(chats);
+      list.scrollTop = top;
+    }),
+  };
+}
+
 export async function renderChat(main, [chat, tabId], app) {
   BOT = app.botName;
-  const info = await api.get("chat", { chat });
+  const [info, chats] = await Promise.all([api.get("chat", { chat }), api.get("chats")]);
   const tab = TABS.some(([id]) => id === tabId) ? tabId : "history";
   const href = (id) => `#/chat/${encodeURIComponent(chat)}/${id}`;
   const body = h("div", { class: `tab-body tab-${tab}`, "data-scroll": tab === "settings" ? "" : null });
@@ -23,12 +67,16 @@ export async function renderChat(main, [chat, tabId], app) {
   const metaLine = [chatKind(info), chat, info.turn ? `第 ${info.turn} 轮` : "", speakers ? `最近：${speakers}` : ""].filter(Boolean).join(" · ");
   // The page doesn't scroll: the header and the tabs stay, and the tab's own list takes the rest of the height.
   main.classList.add("fill");
+  const rail = renderRail(chat, tab, chats);
+  const pane = h("div", { class: "pane" });
+  fill(main, rail.el, pane);
   fill(
-    main,
+    pane,
     h(
       "header",
       { class: "chat-head" },
       h("a", { href: "#/chats", class: "icon-btn", title: "返回聊天列表", "aria-label": "返回聊天列表" }, icon("back", 18)),
+      chatFace(info),
       h(
         "div",
         { class: "chat-id" },
@@ -39,9 +87,11 @@ export async function renderChat(main, [chat, tabId], app) {
     tabs(TABS.map(([id, label]) => [href(id), label]), href(tab)),
     body,
   );
-  if (tab === "events") return renderEvents(body, chat, info);
-  if (tab === "settings") return renderSettings(body, chat, info, app);
-  return renderHistory(body, chat, info);
+  const stop = { history: renderHistory, events: renderEvents, settings: renderSettings }[tab](body, chat, info, app);
+  return () => {
+    rail.stop();
+    stop?.();
+  };
 }
 
 // ── History and the composer ──
@@ -49,18 +99,39 @@ export async function renderChat(main, [chat, tabId], app) {
 /** Messages from the same sender within a few minutes read as one run: the name shows once. */
 const RUN_MS = 5 * 60_000;
 
+/** Stickers whose picture couldn't be had: shown as text from then on, not asked for again with every redraw. */
+const missing = new Set();
+
 function bubble(e, prev) {
   if (e.role === "hint") {
     return h("div", { class: "msg hint" }, h("span", { class: "who" }, `管理员悄悄话 · ${fmtHm(e.time)}`), h("div", { class: "b" }, e.text));
   }
   const mine = e.role === "bot" || e.role === "admin";
+  // Her stickers are in the log as text (src/modules/chat/tools.ts: stickerLabel).
+  const sticker = mine ? /^\[表情包：(.+)\]$/.exec(e.text)?.[1] : undefined;
+  const text = () => h("div", { class: "b" }, e.text);
   const who = e.role === "admin" ? `${BOT}（管理员代发）` : mine ? BOT : (e.sender ?? "?");
   const cont = prev && prev.role === e.role && prev.sender === e.sender && e.time - prev.time < RUN_MS;
   return h(
     "div",
     { class: `msg${mine ? " bot" : ""}${e.role === "admin" ? " admin" : ""}${cont ? " cont" : ""}`, title: new Date(e.time).toLocaleString("zh-CN") },
+    mine ? botFace() : face(who),
     h("span", { class: "who" }, h("b", null, who), ` ${fmtHm(e.time)}`),
-    h("div", { class: "b" }, e.text),
+    // As a picture (GET sticker); as text when the picture can't be had.
+    sticker && !missing.has(sticker)
+      ? h("img", {
+          class: "sticker",
+          src: `/api/admin/sticker?name=${encodeURIComponent(sticker)}`,
+          alt: e.text,
+          title: sticker,
+          width: 132,
+          height: 132,
+          onError(ev) {
+            missing.add(sticker);
+            ev.target.replaceWith(text());
+          },
+        })
+      : text(),
   );
 }
 
@@ -242,9 +313,16 @@ const REASONS = {
 /** A model call's usage (src/llm/types.ts): the whole prompt, the cached part, the output, the cost. */
 const promptTokens = (u) => (u.input ?? 0) + (u.cacheRead ?? 0) + (u.cacheWrite ?? 0);
 const usageLine = (u) =>
-  ` · 输入 ${fmtTokens(promptTokens(u))}（缓存 ${fmtTokens(u.cacheRead)}）输出 ${fmtTokens(u.output)}${u.cost?.total ? ` · ${fmtUsd(u.cost.total)}${u.cost.totalFromProvider ? "" : "（估算）"}` : ""}`;
+  `输入 ${fmtTokens(promptTokens(u))}（缓存 ${fmtTokens(u.cacheRead)}）输出 ${fmtTokens(u.output)}${u.cost?.total ? ` · ${fmtUsd(u.cost.total)}${u.cost.totalFromProvider ? "" : "（估算）"}` : ""}`;
 
-/** An assistant message's blocks, briefly: its reasoning, what it wrote, which tools it called. */
+/** The arguments that say what a call is about: shown bare, the others by name. */
+const MAIN_ARGS = new Set(["text", "content", "query", "name", "url", "command", "prompt", "path"]);
+const callArgs = (args) =>
+  Object.entries(args ?? {})
+    .map(([k, v]) => (MAIN_ARGS.has(k) && typeof v === "string" ? v : `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`))
+    .join(" · ");
+
+/** An assistant message's blocks, one to a line: its reasoning, what it wrote, which tools it called. */
 function messageSummary(message) {
   const parts = [];
   const content = message?.content ?? [];
@@ -252,12 +330,35 @@ function messageSummary(message) {
   if (thinking) parts.push(pill("mute", `思考 ${thinking} 段`));
   for (const block of content) {
     if (block.type === "text" && block.text) parts.push(`“${block.text}”`);
-    if (block.type === "toolCall") parts.push(h("code", null, `${block.name}(${JSON.stringify(block.arguments ?? {})})`));
+    if (block.type === "toolCall") parts.push([h("code", null, block.name), " ", callArgs(block.arguments)]);
   }
-  return parts.flatMap((p, i) => (i ? [" ", p] : [p]));
+  return parts.map((p) => h("div", { class: "clip" }, p));
 }
 
-function summarize(e) {
+/**
+ * What the tools answer most, in Chinese (the log keeps the words the model
+ * read: src/runtime/outbox.ts, src/agent/loop.ts, src/modules/memory/tools.ts).
+ * Anything else is shown as it is.
+ */
+const RESULTS = [
+  [/^turn ended$/, () => "这一轮结束"],
+  [/^not ended: a message failed to send/, () => "没结束：有消息没发出去"],
+  [/^sent as a reply to (第\d+条) \((\d+)\/(\d+)\)/, (m) => `已回复${m[1]}（${m[2]}/${m[3]}）`],
+  [/^sent to the chat as a message of its own \((第\d+条)'s reply window has closed; (\d+)\/(\d+)\)/, (m) => `${m[1]}的回复窗口已过，作为主动消息发出（${m[2]}/${m[3]}）`],
+  [/^remembered \(id (\S+)\)$/, (m) => `已记住（${m[1]}）`],
+  [/^no memories yet$/, () => "还没有记忆"],
+  [/^deleted (\d+)$/, (m) => `删掉了 ${m[1]} 条记忆`],
+];
+function resultText(output) {
+  for (const [pattern, say] of RESULTS) {
+    const m = pattern.exec(output);
+    if (m) return say(m);
+  }
+  return output;
+}
+
+/** `tool`: for a tool's result, which tool it was. */
+function summarize(e, tool) {
   const d = e.data;
   switch (e.type) {
     case "user/message":
@@ -286,14 +387,14 @@ function summarize(e) {
       return h("span", { class: "muted" }, d.text);
     case "assistant/message": {
       const u = d.message?.usage;
-      return [messageSummary(d.message), u ? h("span", { class: "faint" }, usageLine(u)) : null];
+      return h("div", { class: "calls" }, messageSummary(d.message), u ? h("span", { class: "faint" }, usageLine(u)) : null);
     }
     case "assistant/attempt":
       return [pill("bad", "调用失败"), ` ${d.error}`];
     case "tool/call":
       return h("code", null, d.name);
     case "tool/result":
-      return d.output.startsWith("Error:") ? [pill("bad", "失败"), ` ${d.output}`] : d.output;
+      return h("div", { class: "clip" }, tool ? [h("code", null, tool), " "] : null, d.output.startsWith("Error:") ? [pill("bad", "失败"), d.output.slice(6)] : resultText(d.output));
     case "tool/images":
       return `工具返回了 ${d.images.length} 张图片`;
     case "compaction/summary":
@@ -306,6 +407,18 @@ function summarize(e) {
       return "";
   }
 }
+
+/** What an event is, in a word (its type is in the tooltip and the JSON). */
+const TYPE_LABELS = {
+  "user/message": "群友",
+  "assistant/message": "她",
+  "assistant/attempt": "失败",
+  "tool/result": "工具",
+  "tool/images": "图片",
+  "developer/message": "系统",
+  "admin/message": "代发",
+  "compaction/summary": "摘要",
+};
 
 /** The dot before an event's type: who wrote it. */
 const typeKind = (e) => (e.type === "assistant/attempt" ? "bad" : e.type.split("/")[0]);
@@ -384,13 +497,16 @@ function turnHeader(group) {
     h("span", null, `${steps} 步`),
     h("span", null, `输入 ${fmtTokens(input)}（缓存 ${fmtTokens(cached)}）· 输出 ${fmtTokens(output)}`),
     cost ? h("span", null, fmtUsd(cost)) : null,
-    // Who the turn's model calls were for, as the provider saw them (a warning names them by it).
-    endUsers.length ? h("span", { class: "faint", title: "发给模型服务的用户标识（安全标识）" }, `标识 ${endUsers.join("、")}`) : null,
+    // Who the turn's model calls were for, as the provider saw them (a warning names them by it):
+    // the part that tells people in this chat apart, the whole of it on a click.
+    endUsers.length
+      ? h("button", { type: "button", class: "link", title: `发给模型服务的用户标识（安全标识），点击复制：${endUsers.join("、")}`, onClick: () => copy(endUsers.join("\n")) }, `标识 ${endUsers.map((id) => id.split(".").at(-1)).join("、")}`)
+      : null,
     h("span", { class: "end" }, end ? pill(...(REASONS[end.data.reason] ?? ["mute", end.data.reason])) : pill("info", "进行中")),
   );
 }
 
-function eventRow(e) {
+function eventRow(e, tool) {
   // The JSON is built when the row is first opened: a long log has thousands of lines of it.
   const detail = h("div", { class: "json-wrap", hidden: true });
   const row = h(
@@ -398,8 +514,8 @@ function eventRow(e) {
     { class: "ev", tabindex: "0", role: "button", "aria-expanded": "false" },
     h("span", { class: "seq" }, e.seq),
     h("span", { class: "time" }, fmtClock(e.time)),
-    h("span", { class: `type ${typeKind(e)}` }, e.type),
-    h("span", { class: "what" }, summarize(e), e.readAfter !== undefined || e.readAfterStep ? h("span", { class: "faint small" }, " · 处理中途收到") : null),
+    h("span", { class: `type ${typeKind(e)}`, title: e.type }, TYPE_LABELS[e.type] ?? e.type),
+    h("div", { class: "what" }, summarize(e, tool), e.readAfter !== undefined || e.readAfterStep ? h("span", { class: "faint small" }, " · 处理中途收到") : null),
   );
   const toggle = () => {
     if (!detail.firstChild) {
@@ -424,11 +540,13 @@ function renderEvents(body, chat, info) {
   const meta = h("span");
   const more = h("button", { type: "button", class: "btn btn-small" }, "加载更早的");
   const moreRow = h("div", { class: "more-row" }, more);
+  // Which tool a result is from: the call that asked for it is in the message before.
+  const toolNames = new Map();
   // A row that's open stays open across redraws (the list is rebuilt every few seconds).
   const rows = new Map();
   const rowOf = (e) => {
     const key = `${e.seq}:${e.readAfter ?? ""}:${e.readAfterStep ?? ""}`;
-    if (!rows.has(key)) rows.set(key, eventRow(e));
+    if (!rows.has(key)) rows.set(key, eventRow(e, toolNames.get(e.data.callId)));
     return rows.get(key);
   };
 
@@ -451,7 +569,10 @@ function renderEvents(body, chat, info) {
   const load = async (params) => {
     const page = await api.get("chat/events", { chat, limit: 150, ...params });
     session = page.session ?? session;
-    for (const e of page.events) events.set(e.seq, e);
+    for (const e of page.events) {
+      events.set(e.seq, e);
+      if (e.type === "assistant/message") for (const b of e.data.message?.content ?? []) if (b.type === "toolCall") toolNames.set(b.id, b.name);
+    }
     return page.events.length;
   };
   // Poll from the start of a step that's still running, so a message that came in during it moves into place when it ends.

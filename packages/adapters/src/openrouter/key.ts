@@ -83,7 +83,7 @@ const KEY_NOTE =
   "usage = spend on OpenRouter credits; byok_usage = spend on your own provider keys. A budget or limit that counts BYOK " +
   "includes both, so it can show spend while usage is 0. Daily / weekly / monthly windows reset at 00:00 UTC (08:00 Beijing), weeks run Monday–Sunday.";
 
-const usd = (n: number) => `$${n.toFixed(n < 1 ? 3 : 2)}`;
+const usd = (n: number) => (n === 0 ? "$0" : `$${n.toFixed(n < 0.01 ? 4 : n < 1 ? 3 : 2)}`);
 
 /** A key report as a balance: the model gets the report, the console a tile with today's spend against the limit. */
 export function keyBalance(name: string, report: Record<string, unknown>): Balance {

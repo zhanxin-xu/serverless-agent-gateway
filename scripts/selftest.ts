@@ -2348,6 +2348,30 @@ await test("admin api: login, cookie session, same-origin JSON only; a new ADMIN
     assert.equal((await req("PUT", "settings", { changes: { AGENT_MAX_STEPS: "abc" } }, auth)).status, 400);
     assert.equal((await req("GET", "nope", undefined, auth)).status, 404);
 
+    // A sticker's picture, by its name only: fetched here, since the page's CSP keeps images on its own origin.
+    const sticker = (name: string, headers = auth as Record<string, string>) => req("GET", `sticker?name=${encodeURIComponent(name)}`, undefined, headers);
+    assert.equal((await sticker("偷笑", {})).status, 401);
+    const original = globalThis.fetch;
+    const fetched: string[] = [];
+    let type = "image/webp";
+    globalThis.fetch = (async (input: any, init?: any) => {
+      const url = String(input?.url ?? input);
+      if (!url.startsWith("https://img.aigengtu.com/")) return original(input, init);
+      fetched.push(url);
+      return new Response("bytes", { headers: { "content-type": type } });
+    }) as typeof fetch;
+    try {
+      const image = await sticker("偷笑");
+      assert.deepEqual([image.status, image.headers.get("content-type"), await image.text()], [200, "image/webp", "bytes"]);
+      assert.equal(fetched.length, 1);
+      for (const name of ["没有这个", "constructor", "https://evil.example/x.webp"]) assert.equal((await sticker(name)).status, 404, name);
+      assert.equal(fetched.length, 1, "nothing outside her set is fetched");
+      type = "text/html";
+      assert.equal((await sticker("偷笑")).status, 502, "only images are passed on");
+    } finally {
+      globalThis.fetch = original;
+    }
+
     process.env.ADMIN_PASSWORD = "changed";
     assert.equal((await req("GET", "settings", undefined, auth)).status, 401, "changing the password ends sessions");
 

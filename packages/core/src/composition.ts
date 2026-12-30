@@ -91,6 +91,8 @@ export interface Persona {
   appearanceForImages: string;
   /** Her picture, a file in the deployment or an https URL: the image module's default self-reference. */
   picture?: string;
+  /** Her face for small places (the console's logo and chat lines), a square file in the deployment. None: her picture, cropped. */
+  avatar?: string;
   /** A short clip of her talking, and what it says: the speech module's default voice to clone. */
   voice?: { clip: string; transcript: string };
   /** Her stickers (send_sticker): name → file under `baseUrl` and when to use it. None: no send_sticker. */

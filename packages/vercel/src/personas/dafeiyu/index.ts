@@ -21,6 +21,7 @@ export const dafeiyu: Persona = {
   // What must stay the same whatever the pose, scene or outfit (image models read English best).
   appearanceForImages: "her face, light-blue long hair with the ahoge, whale-fin ears, whale hair clip and blue eyes",
   picture: "assets/persona/dafeiyu.webp",
+  avatar: "assets/persona/dafeiyu-avatar.webp",
   voice: {
     clip: "assets/voice/dafeiyu.mp3",
     transcript: "嘿嘿，本鱼来啦！我是大肥鱼，住在深海里的小鲸鱼～有什么问题尽管问我，答对了要请我吃小鱼干哦！",

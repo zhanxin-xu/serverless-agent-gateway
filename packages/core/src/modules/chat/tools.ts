@@ -26,6 +26,12 @@ export const sendMessage: Tool = {
 /** How a sticker reads as text: in the chat's history, and where images can't be sent. */
 const stickerLabel = (name: string) => `[表情包：${name}]`;
 
+/** Where a sticker's image is, by its name; undefined when the persona has no such sticker. */
+export function stickerUrl({ set, baseUrl }: NonNullable<Persona["stickers"]>, name: string): string | undefined {
+  if (!Object.hasOwn(set, name)) return undefined;
+  return `${(settingValue("STICKER_BASE_URL") || baseUrl).replace(/\/+$/, "")}/${set[name]!.file}`;
+}
+
 /** send_sticker, offering the persona's stickers (made when the module is, src/composition.ts). */
 export function sendSticker(who: string, stickers: NonNullable<Persona["stickers"]>): Tool {
   const names = Object.keys(stickers.set);
@@ -42,10 +48,9 @@ export function sendSticker(who: string, stickers: NonNullable<Persona["stickers
     },
     async run(args, ctx) {
       const name = String(args.name ?? "");
-      const sticker = Object.hasOwn(stickers.set, name) ? stickers.set[name] : undefined;
-      if (!sticker) throw new Error(`unknown sticker "${name}"`);
-      const base = (settingValue("STICKER_BASE_URL") || stickers.baseUrl).replace(/\/+$/, "");
-      return ctx.send({ kind: "image", url: `${base}/${sticker.file}`, label: stickerLabel(name) }, replyTo(args), sendOptions(args));
+      const url = stickerUrl(stickers, name);
+      if (!url) throw new Error(`unknown sticker "${name}"`);
+      return ctx.send({ kind: "image", url, label: stickerLabel(name) }, replyTo(args), sendOptions(args));
     },
   };
 }

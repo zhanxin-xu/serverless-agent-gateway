@@ -14,6 +14,7 @@ All notable changes to `serverless-agent-gateway` are documented in this file.
 
 ### Changed
 - **Project Site Redesign**: `site/` rebuilt around the sample persona: what the bot can do is told as an annotated group chat, the console is shown in real screenshots, and headings use a subset of Smiley Sans (`scripts/site-font.py`).
+- **Admin Console Redesign**: The console takes the project site's colors and the persona's new avatar (`Persona.avatar`). A chat opens with the other chats beside it, messages carry faces and stickers show as pictures (`GET /api/admin/sticker`), event rows read as plain Chinese with the original JSON on click, recent problems come first on the overview, and amounts under a cent no longer show as `$0.000`.
 
 ### Fixed
 - **MIT License Detection**: Removed non-standard trailing note (with stale pre-monorepo path) from `LICENSE` so GitHub cleanly detects `MIT` license metadata.

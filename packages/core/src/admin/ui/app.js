@@ -86,7 +86,7 @@ function renderNav() {
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   fill(
     nav,
-    h("a", { class: "brand", href: "#/overview" }, h("img", { src: "/admin/logo.webp", alt: "", width: 26, height: 26, onError: (e) => e.target.replaceWith() }), h("span", null, app.botName, " ", h("small", null, "管理端"))),
+    h("a", { class: "brand", href: "#/overview" }, h("img", { src: "/admin/logo.webp", alt: "", width: 40, height: 40, onError: (e) => e.target.replaceWith() }), h("span", null, app.botName, h("small", null, "管理端"))),
     h(
       "nav",
       { class: "side-nav", "aria-label": "主导航" },
@@ -138,6 +138,8 @@ function renderNav() {
       ),
     ),
   );
+  // On a narrow screen the links are a row that scrolls sideways.
+  nav.querySelector(".side-nav .on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 /**
@@ -252,7 +254,7 @@ function renderNoPassword(steps) {
   );
 }
 
-const gateLogo = () => h("img", { class: "gate-logo", src: "/admin/logo.webp", alt: "", width: 52, height: 52, onError: (e) => e.target.replaceWith() });
+const gateLogo = () => h("img", { class: "gate-logo", src: "/admin/logo.webp", alt: "", width: 144, height: 144, onError: (e) => e.target.replaceWith() });
 
 function renderLogin() {
   const input = h("input", { id: "password", type: "password", autocomplete: "current-password", required: true });

@@ -9,13 +9,13 @@
   <meta name="author" content="zhanxin-xu">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a0c11" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#2b54e4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b2f96" media="(prefers-color-scheme: dark)">
 
   <link rel="canonical" href="https://serverless-agent.cnday.cn/">
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+  <link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" sizes="180x180">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
@@ -24,22 +24,22 @@
   <meta property="og:title" content="免服务器的群聊全能 Agent 网关 · Serverless Agent Gateway">
   <meta property="og:description" content="跑在 Vercel Functions 上的开源 AI 机器人网关：接入 QQ、Telegram，自带联网搜索、长期记忆、画图修图、语音回复和 Linux 代码沙盒，配置都在管理端里填，部署免费。">
   <meta property="og:url" content="https://serverless-agent.cnday.cn/">
-  <meta property="og:image" content="https://serverless-agent.cnday.cn/og.png?v=2">
+  <meta property="og:image" content="https://serverless-agent.cnday.cn/og.png?v=3">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="Serverless Agent Gateway：免服务器的群聊全能 Agent 网关，接入 QQ、Telegram">
+  <meta property="og:image:alt" content="给你的群加一个群友。Serverless Agent Gateway：免服务器的 QQ / Telegram 群聊 Agent 网关">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="免服务器的群聊全能 Agent 网关 · Serverless Agent Gateway">
   <meta name="twitter:description" content="跑在 Vercel Functions 上的开源 AI 机器人网关：接入 QQ、Telegram，自带联网搜索、长期记忆、画图修图、语音回复和 Linux 代码沙盒，配置都在管理端里填，部署免费。">
-  <meta name="twitter:image" content="https://serverless-agent.cnday.cn/og.png?v=2">
-  <meta name="twitter:image:alt" content="Serverless Agent Gateway：免服务器的群聊全能 Agent 网关，接入 QQ、Telegram">
+  <meta name="twitter:image" content="https://serverless-agent.cnday.cn/og.png?v=3">
+  <meta name="twitter:image:alt" content="给你的群加一个群友。Serverless Agent Gateway：免服务器的 QQ / Telegram 群聊 Agent 网关">
 
-  <link rel="preload" as="image" href="logo-100.webp" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="styles.css?v=202611111500">
-  <script>document.documentElement.classList.add("js")</script>
+  <link rel="preload" as="font" href="display.woff2?v=202612301600" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="her-820.webp" imagesrcset="her-410.webp 410w, her-820.webp 820w" imagesizes="(max-width: 600px) 88vw, 600px" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="styles.css?v=202612301600">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -62,13 +62,13 @@
         "alternateName": "Serverless Agent Gateway",
         "description": "开源的免服务器 AI 机器人网关，部署在 Vercel Functions 上，接入 QQ 群聊与 Telegram。自带联网搜索、跨群长期记忆、画图修图、语音回复和 Linux 代码沙盒，配置在网页管理端里填，花费可设上限，有消息才运行。",
         "url": "https://serverless-agent.cnday.cn/",
-        "image": "https://serverless-agent.cnday.cn/og.png?v=2",
+        "image": "https://serverless-agent.cnday.cn/og.png?v=3",
         "codeRepository": "https://github.com/zhanxin-xu/serverless-agent-gateway",
         "programmingLanguage": "TypeScript",
         "runtimePlatform": "Vercel Functions, Node.js 24",
         "license": "https://opensource.org/licenses/MIT",
         "version": "0.1.0",
-        "dateModified": "2026-11-11",
+        "dateModified": "2026-12-30",
         "keywords": "Serverless, AI 机器人, QQ 机器人, Telegram 机器人, Vercel Functions, Agent, 长期记忆, AI 画图, 语音回复, 代码沙盒, 管理端",
         "author": {
           "@type": "Person",
@@ -101,7 +101,7 @@
             "name": "Vercel Functions 有运行时间限制，复杂的 Agent 工具调用超时怎么办？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "网关采用先回执、后在 waitUntil 后台运行的机制，全部状态实时写入只追加事件流。当临近 300 秒函数时限时会自动收尾或签名接力给新的 /api/worker 函数实例，即使中途被终止也能从事件流无损恢复。"
+              "text": "网关采用先回执、后在 waitUntil 后台运行的机制，全部状态实时写入只追加事件流。当临近 300 秒函数时限时会自动收尾，或者带着运行锁交给新的 /api/worker 函数实例接着做；即使中途被终止，也能从事件流恢复。"
             }
           },
           {
@@ -135,278 +135,184 @@
   </script>
 </head>
 <body>
-  <svg class="sprite" aria-hidden="true" focusable="false">
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
-    <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
-  </svg>
-
+  <svg class="sr" aria-hidden="true" focusable="false"><symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol></svg>
   <a class="skip" href="#main">跳到正文</a>
-  <div class="aurora" aria-hidden="true"></div>
 
-  <header class="nav" id="nav">
-    <div class="nav-in">
-      <a class="brand" href="#top" aria-label="Serverless Agent Gateway"><picture><source srcset="logo-100.webp 100w, logo-200.webp 200w" sizes="28px" type="image/webp"><img src="logo.png" alt="Serverless Agent Gateway 图标" width="28" height="28" fetchpriority="high"></picture><span>Serverless Agent <em>Gateway</em></span></a>
-      <nav aria-label="主导航">
-        <a href="#how">原理</a>
-        <a href="#features">能力</a>
-        <a href="#console">管理端</a>
-        <a href="#start">开始</a>
-        <a href="#faq">问答</a>
-      </nav>
-      <div class="nav-end">
-        <a class="gh" href="https://github.com/zhanxin-xu/serverless-agent-gateway" rel="noopener" aria-label="GitHub 仓库"><svg width="18" height="18"><use href="#i-github"/></svg><span>GitHub</span></a>
-        <a class="btn btn-sm" href="#start">开始部署</a>
-      </div>
-    </div>
+  <header class="nav">
+    <a class="brand" href="#top"><img src="avatar-120.webp" alt="" width="34" height="34">Serverless Agent Gateway</a>
+    <nav aria-label="主导航">
+      <a href="#features">群聊</a>
+      <a href="#how">原理</a>
+      <a href="#cost">费用</a>
+      <a href="#console">管理端</a>
+      <a href="#start">部署</a>
+      <a href="#faq">问答</a>
+    </nav>
+    <a class="gh" href="https://github.com/zhanxin-xu/serverless-agent-gateway" rel="noopener"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
   </header>
 
   <main id="main">
-    <!-- ───────── Hero ───────── -->
+    <!-- ───────── Hero: her, as a die-cut sticker. Poke her and she answers (main.js). ───────── -->
     <section class="hero" id="top">
       <div class="hero-copy">
-        <p class="eyebrow">开源 MIT · 跑在 Vercel Functions 上</p>
-        <h1>免服务器的群聊<br>全能 Agent 网关</h1>
-        <p class="lead">
-          把 QQ、Telegram 的消息接进来，跑一个会用工具的 agent，再从原渠道回出去。联网搜索、跨群长期记忆、画图、语音和 Linux 代码沙盒都带着——有消息才运行，没人说话就不花钱。
-        </p>
-        <div class="cta">
+        <h1>给你的群<br>加一个群友<small>免服务器的 QQ / Telegram 群聊 Agent 网关</small></h1>
+        <p class="lead">她会看气氛插话，会上网查，会记仇，能画图、发语音、在 Linux 沙盒里跑代码。整套跑在 Vercel Functions 上：有消息才运行，没人说话就不花钱。</p>
+        <p class="cta">
           <a class="btn" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzhanxin-xu%2Fserverless-agent-gateway&amp;env=MODEL_OPENROUTER_API_KEY&amp;envDescription=API%20key%20for%20the%20chat%20model%20(OpenRouter%20by%20default)" rel="noopener">一键部署到 Vercel</a>
-          <a class="btn btn-ghost" href="https://github.com/zhanxin-xu/serverless-agent-gateway" rel="noopener"><svg width="16" height="16"><use href="#i-github"/></svg>查看源码</a>
-        </div>
-        <p class="hero-note">Vercel Hobby 加 Supabase 免费版就能跑；配置都在管理端里填，改完不用重新部署。</p>
+          <a class="btn line" href="https://github.com/zhanxin-xu/serverless-agent-gateway" rel="noopener"><svg width="18" height="18" aria-hidden="true"><use href="#i-github"/></svg>查看源码</a>
+        </p>
+        <p class="fine">MIT 开源。Vercel Hobby 加 Supabase 免费版就能运行。</p>
       </div>
-
-      <!-- A group chat, playing on a loop (main.js). Decorative: the same exchange is told in words under "工作原理". -->
-      <div class="hero-demo" aria-hidden="true">
-        <div class="phone" id="demo">
-          <div class="phone-head">
-            <span class="avatars"><i class="av a1">王</i><i class="av a2">青</i><i class="av a3">明</i></span>
-            <span class="phone-title"><b>摸鱼技术群</b><small>12 人 · 大肥鱼在线</small></span>
-          </div>
-          <div class="phone-body">
-            <div class="m" data-at="500"><i class="av a1">王</i><div><span class="who">老王</span><p class="b"><span class="at">@大肥鱼</span> 今天美元对人民币多少</p></div></div>
-            <div class="m bot" data-at="1500" data-typing="1400"><picture><source srcset="logo-100.webp" type="image/webp"><img class="av" src="logo.png" alt="" width="30" height="30"></picture><div><span class="who">大肥鱼<em>机器人</em></span><p class="b"><span class="quote">老王：今天美元对人民币多少</span>7.12。这种东西自己不会搜吗</p></div></div>
-            <div class="m bot cont" data-at="3700" data-typing="700"><picture><source srcset="logo-100.webp" type="image/webp"><img class="av" src="logo.png" alt="" width="30" height="30"></picture><div><p class="b">一次问完行不行</p></div></div>
-            <div class="m" data-at="5300"><i class="av a2">青</i><div><span class="who">阿青</span><p class="b">哈哈哈哈她今天心情不错</p></div></div>
-            <div class="m" data-at="6500"><i class="av a3">明</i><div><span class="who">小明</span><p class="b">那帮我画一张鱼</p></div></div>
-            <div class="m bot" data-at="7700" data-typing="1200"><picture><source srcset="logo-100.webp" type="image/webp"><img class="av" src="logo.png" alt="" width="30" height="30"></picture><div><span class="who">大肥鱼<em>机器人</em></span><p class="b sticker"><picture><source srcset="logo-200.webp" type="image/webp"><img src="logo.png" alt="" width="84" height="84" loading="lazy" decoding="async"></picture></p></div></div>
-          </div>
-          <div class="phone-foot"><span>发消息…</span><i></i></div>
-        </div>
+      <div class="stage">
+        <p class="say ask">大肥鱼，帮我写个冒泡排序</p>
+        <button class="poke" id="poke" type="button" aria-label="戳一下大肥鱼"><img src="her-820.webp" srcset="her-410.webp 410w, her-820.webp 820w" sizes="(max-width: 600px) 88vw, 600px" alt="示例人设大肥鱼：蓝色长发、鲸鱼鳍耳朵的动画少女，鼓着脸自拍" width="820" height="820" fetchpriority="high"></button>
+        <p class="say reply" id="reply" aria-live="polite">你才大肥鱼！全家都大肥鱼！</p>
       </div>
     </section>
 
-    <!-- ───────── Works with ───────── -->
-    <section class="with" aria-label="接入与依赖">
-      <dl>
-        <div><dt>渠道</dt><dd>QQ</dd><dd>Telegram</dd><dd>HTTP</dd></div>
-        <div><dt>模型协议</dt><dd>OpenAI Responses</dd><dd>Chat Completions</dd><dd>Anthropic</dd><dd>Gemini</dd></div>
-        <div><dt>跑在</dt><dd>Vercel Functions</dd><dd>Supabase</dd><dd>Upstash Vector</dd></div>
-      </dl>
+    <!-- ───────── A day in the chat: what it can do, each shown as an exchange ───────── -->
+    <section class="day" id="features">
+      <header>
+        <h2>她在群里的一天</h2>
+        <p>一段示例对话，旁边注明她在背后做了什么。</p>
+      </header>
+      <div class="thread">
+        <article class="scene"><div class="talk"><p class="when">09:41</p><div class="msg"><i class="av w" aria-hidden="true">王</i><div><b class="who">老王</b><p class="b"><span class="at">@大肥鱼</span> 今天美元对人民币多少</p></div></div><div class="msg her"><img class="av" src="avatar-120.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><div><b class="who">大肥鱼</b><p class="b"><span class="quote">老王：今天美元对人民币多少</span>7.12。这种东西自己不会搜吗</p><p class="b">一次问完行不行</p></div></div></div><div class="note"><h3>先查，再回</h3><p>自带联网搜索和网页抓取。一次回答可以拆成几条连发，也可以引用指定的那条消息。</p><p class="ran"><span class="sr">调用：</span><code>web_search</code><i aria-hidden="true">→</i><code>send_message ×2</code><i aria-hidden="true">→</i><code>end_turn</code></p></div></article>
+        <article class="scene"><div class="talk"><p class="when">11:58</p><div class="msg"><i class="av q" aria-hidden="true">青</i><div><b class="who">阿青</b><p class="b">中午吃啥</p></div></div><div class="msg"><i class="av m" aria-hidden="true">明</i><div><b class="who">小明</b><p class="b">楼下黄焖鸡</p></div></div><div class="msg"><i class="av w" aria-hidden="true">王</i><div><b class="who">老王</b><p class="b">又吃</p></div></div><p class="hush">她看了一眼，没有插话</p></div><div class="note"><h3>没叫她，她也在看</h3><p>没 @ 她的消息一样写进记录。每个群每 10 秒最多唤起她一次，由模型判断要不要插话，默认不说话。</p><p class="ran"><span class="sr">调用：</span><code>end_turn</code></p></div></article>
+        <article class="scene"><div class="talk"><p class="when">13:20</p><div class="msg"><i class="av w" aria-hidden="true">王</i><div><b class="who">老王</b><p class="b">我今年考不上研就直播倒立洗头</p></div></div><div class="msg her"><img class="av" src="avatar-120.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><div><b class="who">大肥鱼</b><p class="b">行，小本本把你名字和号都记死了</p></div></div><p class="when">三周后</p><div class="msg"><i class="av q" aria-hidden="true">青</i><div><b class="who">阿青</b><p class="b"><span class="at">@大肥鱼</span> 老王考不上要干嘛来着</p></div></div><div class="msg her"><img class="av" src="avatar-120.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><div><b class="who">大肥鱼</b><p class="b">直播倒立洗头。我记着呢</p></div></div></div><div class="note"><h3>说过的话，她记得</h3><p>长期记忆基于 Upstash Vector 的语义检索。所有聊天共用一个记忆库，每条记忆都带着来源。</p><p class="ran"><span class="sr">调用：</span><code>remember</code><i aria-hidden="true">→</i><code>recall</code></p></div></article>
+        <article class="scene"><div class="talk"><p class="when">15:02</p><div class="msg"><i class="av m" aria-hidden="true">明</i><div><b class="who">小明</b><p class="b"><span class="at">@大肥鱼</span> 发张自拍看看</p></div></div><div class="msg her"><img class="av" src="avatar-120.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><div><b class="who">大肥鱼</b><img class="b pic" src="selfie-640.webp" alt="大肥鱼的自拍：蓝色长发、鲸鱼鳍耳朵、比着剪刀手的动画少女" width="640" height="640" loading="lazy" decoding="async"><p class="b">就这一张，省着点看</p></div></div></div><div class="note"><h3>画图，也能改图</h3><p>按人设的形象生成图片，或者拿群友发来的照片当参考图来改，结果直接发回聊天。支持 OpenRouter 和 OpenAI 的图像接口。</p><p class="ran"><span class="sr">调用：</span><code>generate_image</code></p></div></article>
+        <article class="scene"><div class="talk"><p class="when">16:30</p><div class="msg"><i class="av q" aria-hidden="true">青</i><div><b class="who">阿青</b><p class="b file"><svg width="30" height="36" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 1h16l10 10v21a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3Z"/><path class="fold" d="M19 1v10h10Z"/></svg><span>上半年流水.csv<small>48 KB</small></span></p><p class="b"><span class="at">@大肥鱼</span> 画个图</p></div></div><div class="msg her"><img class="av" src="avatar-120.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><div><b class="who">大肥鱼</b><p class="b">这点白饭就想让我干活？</p><svg class="b chart" viewBox="0 0 280 168" role="img" aria-label="示例柱状图：一月到六月流水，六月最高"><text x="16" y="26" class="ct">上半年流水</text><rect x="18" y="102" width="30" height="38" rx="4"/><text x="33" y="157" text-anchor="middle">1月</text><rect x="60" y="88" width="30" height="52" rx="4"/><text x="75" y="157" text-anchor="middle">2月</text><rect x="102" y="93" width="30" height="47" rx="4"/><text x="117" y="157" text-anchor="middle">3月</text><rect x="144" y="74" width="30" height="66" rx="4"/><text x="159" y="157" text-anchor="middle">4月</text><rect x="186" y="80" width="30" height="60" rx="4"/><text x="201" y="157" text-anchor="middle">5月</text><rect x="228" y="57" width="30" height="83" rx="4" class="top"/><text x="243" y="157" text-anchor="middle">6月</text></svg><p class="b">六月最高。我去吃饭了</p></div></div></div><div class="note"><h3>每个聊天一台 Linux</h3><p>在 Vercel Sandbox 里运行 bash、Python 和 Node，每个聊天有自己的持久盘。能收附件，也能把文件发回来，QQ 单个文件最大 200 MB。</p><p class="ran"><span class="sr">调用：</span><code>save_attachment</code><i aria-hidden="true">→</i><code>bash</code><i aria-hidden="true">→</i><code>send_file</code></p></div></article>
+        <article class="scene"><div class="talk"><p class="when">18:15</p><div class="msg"><i class="av m" aria-hidden="true">明</i><div><b class="who">小明</b><p class="b"><span class="at">@大肥鱼</span> 还得是你啊，说句话听听</p></div></div><div class="msg her"><img class="av" src="avatar-120.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><div><b class="who">大肥鱼</b><p class="b voice"><svg width="132" height="26" viewBox="0 0 132 26" aria-hidden="true"><rect x="0" y="10.0" width="3" height="6" rx="1.5"/><rect x="6" y="8.0" width="3" height="10" rx="1.5"/><rect x="12" y="5.0" width="3" height="16" rx="1.5"/><rect x="18" y="2.0" width="3" height="22" rx="1.5"/><rect x="24" y="7.0" width="3" height="12" rx="1.5"/><rect x="30" y="9.0" width="3" height="8" rx="1.5"/><rect x="36" y="6.0" width="3" height="14" rx="1.5"/><rect x="42" y="1.0" width="3" height="24" rx="1.5"/><rect x="48" y="4.0" width="3" height="18" rx="1.5"/><rect x="54" y="8.0" width="3" height="10" rx="1.5"/><rect x="60" y="10.0" width="3" height="6" rx="1.5"/><rect x="66" y="7.0" width="3" height="12" rx="1.5"/><rect x="72" y="3.0" width="3" height="20" rx="1.5"/><rect x="78" y="0.0" width="3" height="26" rx="1.5"/><rect x="84" y="5.0" width="3" height="16" rx="1.5"/><rect x="90" y="9.0" width="3" height="8" rx="1.5"/><rect x="96" y="7.0" width="3" height="12" rx="1.5"/><rect x="102" y="4.0" width="3" height="18" rx="1.5"/><rect x="108" y="8.0" width="3" height="10" rx="1.5"/><rect x="114" y="10.0" width="3" height="6" rx="1.5"/><rect x="120" y="6.0" width="3" height="14" rx="1.5"/><rect x="126" y="9.0" width="3" height="8" rx="1.5"/></svg><span>6″</span></p><p class="said">转文字：哼，也不看看是谁在罩着这个群</p></div></div></div><div class="note"><h3>开口说话</h3><p>用固定的嗓音把文字念出来，可以指定语气，在 QQ 里是能直接播放的语音条。群友发的图片和 QQ 语音，她也看得懂、听得懂。</p><p class="ran"><span class="sr">调用：</span><code>send_voice</code></p></div></article>
+        <article class="scene"><div class="talk"><p class="when">20:43</p><div class="msg"><i class="av w" aria-hidden="true">王</i><div><b class="who">老王</b><p class="b"><span class="at">@大肥鱼</span> 1 英里几公里</p></div></div><div class="msg"><i class="av q" aria-hidden="true">青</i><div><b class="who">阿青</b><p class="b"><span class="at">@大肥鱼</span> 今天星期几</p></div></div><div class="msg"><i class="av m" aria-hidden="true">明</i><div><b class="who">小明</b><p class="b"><span class="at">@大肥鱼</span> 在吗</p></div></div><div class="msg her"><img class="av" src="avatar-120.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><div><b class="who">大肥鱼</b><p class="b"><span class="quote">老王：1 英里几公里</span>1.609</p><p class="b"><span class="quote">阿青：今天星期几</span>周三，还有两天</p><p class="b"><span class="quote">小明：在吗</span>不在</p></div></div></div><div class="note"><h3>三个人喊，一个她在回</h3><p>收消息和运行 agent 是分开的。同一个聊天同一时刻只有一个 agent 在运行，后到的消息下一步就能看到，再逐个回应。</p><p class="ran"><span class="sr">调用：</span><code>send_message ×3</code><i aria-hidden="true">→</i><code>end_turn</code></p></div></article>
+        <article class="scene"><div class="talk"><p class="when">22:10</p><p class="hush gh">GitHub 回调：your-name/your-app 发布 v1.4.0</p><div class="msg her"><img class="av" src="avatar-120.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><div><b class="who">大肥鱼</b><p class="b">新版本来了，深色模式终于做了</p><p class="b file"><svg width="30" height="36" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 1h16l10 10v21a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3Z"/><path class="fold" d="M19 1v10h10Z"/></svg><span>your-app-v1.4.0.apk<small>36 MB</small></span></p><p class="b">自己装，别问我怎么装</p></div></div></div><div class="note"><h3>仓库发版，她来播报</h3><p>群里关联 GitHub 仓库后，每次发布 Release 都会唤起她：用自己的口吻讲更新要点，再把安装包发到群里。</p><p class="ran"><span class="sr">调用：</span><code>send_message</code><i aria-hidden="true">→</i><code>send_release_asset</code></p></div></article>
+      </div>
     </section>
 
     <!-- ───────── How it works ───────── -->
     <section class="how" id="how">
-      <header class="head" data-reveal>
-        <p class="kicker">工作原理</p>
-        <h2>一条消息，从进来到回出去。</h2>
-        <p class="sub">每个聊天一条只追加的事件流。消息、模型输出、工具调用和结果全部入库，模型的输入从中推导。</p>
+      <header>
+        <h2>每句话背后，都有据可查</h2>
+        <p>每个聊天一条只追加的事件流。消息、模型输出、工具调用和结果全部入库，发给模型的内容从中推导。下面以那句汇率为例。</p>
       </header>
-      <div class="how-grid" data-reveal>
-        <ol class="how-steps" id="how-steps">
-          <li><button type="button" class="on" data-step="0" aria-pressed="true"><b>01</b><span><strong>Webhook 进来，立即回执。</strong><em>验签、解析，马上返回 200。平台要求很快拿到回执，剩下的事交给 waitUntil 在后台继续。</em></span></button></li>
-          <li><button type="button" data-step="1" aria-pressed="false"><b>02</b><span><strong>一切都写进事件流。</strong><em>去重后写入这个聊天的事件流，再决定要不要唤起 agent。已经有 agent 在跑，就到此为止。</em></span></button></li>
-          <li><button type="button" data-step="2" aria-pressed="false"><b>03</b><span><strong>一个会用工具的 agent。</strong><em>每一步：读事件流 → 调用模型 → 把输出和工具结果原样写回。同一个聊天同一时刻只有一个 agent 在跑。</em></span></button></li>
-          <li><button type="button" data-step="3" aria-pressed="false"><b>04</b><span><strong>从原渠道回复，然后挂断。</strong><em>分几条连发、回复指定消息、发表情包，说完调用 end_turn。回复过程中来的新消息，下一步就能看到。</em></span></button></li>
-        </ol>
-        <figure class="stream" id="stream">
-          <figcaption><i></i><i></i><i></i><span>事件流 · qq:group:5F0E…</span></figcaption>
-          <ol>
-            <li data-step="0" class="req"><b>POST</b><em>/api/webhook/qq</em><span>200 · 验签通过，立即回执</span></li>
-            <li data-step="1"><b>#40</b><em class="u">user/message</em><span>老王 @你：今天美元对人民币多少</span></li>
-            <li data-step="1"><b>#41</b><em class="d">turn/start</em><span>第 12 轮 · 抢到锁</span></li>
-            <li data-step="2"><b>#42</b><em class="s">developer/message</em><span>待处理：第 40 条（老王，@你）</span></li>
-            <li data-step="2"><b>#43</b><em>assistant/message</em><span>思维链 ··· → web_search</span></li>
-            <li data-step="2"><b>#44</b><em class="t">tool/call</em><span>web_search("美元 人民币 汇率")</span></li>
-            <li data-step="2"><b>#45</b><em class="t">tool/result</em><span>1 USD ≈ 7.12 CNY</span></li>
-            <li data-step="3"><b>#46</b><em>assistant/message</em><span>send_message ×2 → end_turn</span></li>
-            <li data-step="3"><b>#47</b><em class="o">bot/sent</em><span>7.12。这种东西自己不会搜吗</span></li>
-            <li data-step="3"><b>#48</b><em class="o">bot/sent</em><span>一次问完行不行</span></li>
-            <li data-step="3"><b>#49</b><em class="d">turn/end</em><span>completed · 2 步 · 缓存命中 97.8%</span></li>
-          </ol>
-        </figure>
-      </div>
-    </section>
-
-    <!-- ───────── Why ───────── -->
-    <section class="why" id="why">
-      <header class="head center" data-reveal>
-        <p class="kicker">为什么是 Serverless</p>
-        <h2 class="display">不需要服务器。</h2>
-        <p class="sub">部署在 Vercel Functions 上，有消息才运行，没人说话就不花钱。</p>
-      </header>
-      <div class="figures" data-reveal>
-        <div><b data-count="0">0</b><span>台需要维护的服务器</span></div>
-        <div><b data-count="300" data-suffix="s">300s</b><span>函数时限，到点自动接力</span></div>
-        <div><b data-count="97.8" data-suffix="%">97.8%</b><span>线上一轮对话的缓存命中率</span></div>
-        <div><b>¥0</b><span>部署与存储费用</span></div>
-      </div>
-      <div class="cols">
-        <div data-reveal>
-          <h3>有消息才运行</h3>
-          <p>没有常驻进程。Webhook 触发一个函数，回执之后在后台跑 agent，临近 300 秒时限自动收尾，或者带着运行锁接力给新的函数实例，中途被杀也能从事件流恢复。</p>
-        </div>
-        <div data-reveal style="--d:.08s">
-          <h3>部署免费</h3>
-          <p>Vercel Hobby 加 Supabase、Upstash Vector 的免费版就够：Supabase 不限 API 请求次数，Vercel Sandbox 超额只会暂停、不会扣费。不用买服务器，也不用维护。</p>
-        </div>
-        <div data-reveal style="--d:.16s">
-          <h3>模型按用量付费</h3>
-          <p>免费的是部署和存储，模型调用按用量付给 OpenRouter 等供应商。事件流只追加、前缀稳定，线上一轮对话的缓存命中率在 97% 以上，这部分开销也压得很低。</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ───────── Features ───────── -->
-    <section class="features" id="features">
-      <header class="head" data-reveal>
-        <p class="kicker">能力</p>
-        <h2>像一个真的群友，<br>而不是一个问答框。</h2>
-      </header>
-      <ol class="index">
-        <li data-reveal><b>01</b><h3>多渠道接入</h3><p>QQ（单聊、群聊、频道，Ed25519 验签）、Telegram、通用 HTTP。所有渠道实现同一个适配器接口，新增渠道就是写一个适配器、加进组合。</p></li>
-        <li data-reveal><b>02</b><h3>一个聊天一个 agent</h3><p>收消息和跑 agent 解耦。几个人同时发消息只会有一个 agent 来回答；锁是会话行上的租约，每一次写库都要确认仍持有锁。</p></li>
-        <li data-reveal><b>03</b><h3>像真人一样聊天</h3><p>分几条连发、回复指定的消息、主动挂断、发表情包；在群里旁观没 @ 它的消息，自己判断要不要插话。</p></li>
-        <li data-reveal><b>04</b><h3>看图、听语音</h3><p>图片缩小后入库，以前的图片也能再看；QQ 语音使用平台自带的转写文字。</p></li>
-        <li data-reveal><b>05</b><h3>长期记忆</h3><p>基于 Upstash Vector 的语义检索，所有聊天共用一个记忆库，并记录每条记忆的来源。</p></li>
-        <li data-reveal><b>06</b><h3>沙盒工作区</h3><p>在 Vercel Sandbox 里跑 bash、Python、Node，每个聊天有一块自己的持久盘，能读图、能把文件发回聊天。</p></li>
-        <li data-reveal><b>07</b><h3>联网</h3><p>搜索和网页抓取，另有余额和额度查询工具。</p></li>
-        <li data-reveal><b>08</b><h3>画图、修图</h3><p>通过 OpenRouter 或 OpenAI 的 Image API 生成图片，可以把群友发来的照片当参考图来改，结果直接发回聊天。</p></li>
-        <li data-reveal><b>09</b><h3>发语音</h3><p>用固定的嗓音把文字念出来，支持用 <code>[语气]</code> 指挥演绎，在 QQ 里是能直接播放的语音条。</p></li>
-        <li data-reveal><b>10</b><h3>四种模型协议</h3><p>通过 pi-ai 支持 OpenAI Responses、Chat Completions、Anthropic Messages、Google Gemini，默认走 OpenRouter。思维链整个回传，请求体可以按层级覆盖任意字段，比如锁定供应商、设置推理强度。</p></li>
-        <li data-reveal><b>11</b><h3>上下文自动压缩</h3><p>上下文用到预算（默认 20 万 token）的 80% 时自动压缩成摘要；思维链原样回传，缓存持续命中。</p></li>
-        <li data-reveal><b>12</b><h3>花费上限</h3><p>模型和画图各有每日、每月的花费上限，每个聊天还能单独设额度。只报 token 的调用按内置价目表计价，价目每天自动同步。</p></li>
+      <ol class="steps">
+        <li><div><h3>Webhook 进来，立即回执</h3><p>验签、解析，马上返回 200。平台要求很快拿到回执，剩下的事交给 waitUntil 在后台继续。</p></div><div class="rows"><p><b>POST</b><em class="in">/api/webhook/qq</em><span>200 · 验签通过</span></p></div></li>
+        <li><div><h3>写进事件流，抢一把锁</h3><p>去重后追加到这个聊天的事件流，再决定要不要唤起 agent。已经有 agent 在运行，就到此为止。</p></div><div class="rows"><p><b>#40</b><em class="in">user/message</em><span>老王 @你：今天美元对人民币多少</span></p><p><b>#41</b><em class="">turn/start</em><span>第 12 轮 · 抢到锁</span></p></div></li>
+        <li><div><h3>一步一步做，每步都落库</h3><p>读事件流，调用模型，把输出和工具结果原样写回，包括思维链。函数中途被杀，也能从这里恢复。</p></div><div class="rows"><p><b>#42</b><em class="">developer/message</em><span>待处理：第 40 条（老王，@你）</span></p><p><b>#43</b><em class="out">assistant/message</em><span>思维链 ··· → web_search</span></p><p><b>#44</b><em class="tool">tool/call</em><span>web_search("美元 人民币 汇率")</span></p><p><b>#45</b><em class="tool">tool/result</em><span>1 USD ≈ 7.12 CNY</span></p></div></li>
+        <li><div><h3>从原渠道回复，然后挂断</h3><p>说完调用 end_turn，通常和最后一条消息在同一步，不多花一次模型调用。</p></div><div class="rows"><p><b>#46</b><em class="out">assistant/message</em><span>send_message ×2 → end_turn</span></p><p><b>#47</b><em class="in">bot/sent</em><span>7.12。这种东西自己不会搜吗</span></p><p><b>#48</b><em class="in">bot/sent</em><span>一次问完行不行</span></p><p><b>#49</b><em class="">turn/end</em><span>completed · 2 步 · 缓存命中 97.8%</span></p></div></li>
       </ol>
-    </section>
-
-    <!-- ───────── Console ───────── -->
-    <section class="console" id="console">
-      <div class="console-copy" data-reveal>
-        <p class="kicker">管理端</p>
-        <h2>配置都在<br>管理端里填。</h2>
-        <p class="sub">部署后打开 <code>/admin</code>，新手引导带你从建表走到收到第一条消息。除了管理密码和数据库连接，其余配置都存进数据库，改完 30 秒内生效，不用重新部署。</p>
-        <dl class="points">
-          <div><dt>新手引导</dt><dd>建表、模型、渠道、可选模块，六步走完。</dd></div>
-          <div><dt>聊天记录与事件流</dt><dd>模型读到了什么、调了哪些工具、花了多少，逐轮可查。</dd></div>
-          <div><dt>代发与悄悄话</dt><dd>以她的身份直接说或发语音，或者告诉她要说什么，让她照做。</dd></div>
-          <div><dt>每个聊天单独设置</dt><dd>回复方式、能用的模块、额外设定和每日额度。</dd></div>
-        </dl>
-        <a class="more" href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/admin.md" rel="noopener">管理端文档<svg width="14" height="14"><use href="#i-arrow"/></svg></a>
-      </div>
-      <!-- A drawing of the console, not a screenshot. -->
-      <div class="mock" data-reveal aria-hidden="true">
-        <div class="mock-bar"><i></i><i></i><i></i><span>你的域名/admin</span></div>
-        <div class="mock-body">
-          <div class="mock-side">
-            <b><picture><source srcset="logo-100.webp" type="image/webp"><img src="logo.png" alt="" width="18" height="18" loading="lazy" decoding="async"></picture>大肥鱼管理端</b>
-            <span class="on">总览</span><span>聊天</span><span>模块</span><span>配置</span><span>操作记录</span>
-          </div>
-          <div class="mock-main">
-            <div class="mock-tiles">
-              <div><small>模型 今日花费</small><b>$0.42 <i>/ $5.00</i></b><u><s style="width:8.4%"></s></u></div>
-              <div><small>今日轮次</small><b>128</b><em>9 个聊天</em></div>
-              <div><small>缓存命中</small><b>97.8%</b><em>输入 2.4M</em></div>
-            </div>
-            <div class="mock-rows">
-              <div><i class="av a1">摸</i><span><b>摸鱼技术群</b><small>最近：老王、阿青、小明</small></span><em class="ok">正常</em><em class="run">运行中</em></div>
-              <div><i class="av a2">海</i><span><b>海洋生物研究所</b><small>最近：海星、珊瑚</small></span><em class="info">只回 @</em></div>
-              <div><i class="av a3">王</i><span><b>老王</b><small>QQ 私聊</small></span><em class="ok">正常</em></div>
-            </div>
-          </div>
+      <div class="relay">
+        <div>
+          <h3>300 秒不够，就接力</h3>
+          <p>函数有运行时限。一轮做不完时，当前函数把运行锁交给新的函数实例，从停下的地方继续。</p>
+        </div>
+        <div class="track" role="img" aria-label="第一个函数临近 300 秒时，把运行锁交给第二个函数，由它接着做完">
+          <span class="fn">函数 1<small>临近 300 秒，停在这一步</small></span><i>锁</i><span class="fn two">函数 2<small>接着做完，挂断</small></span>
         </div>
       </div>
+      <dl class="facts">
+        <div><dt>97.8%</dt><dd>线上一轮对话的缓存命中率。记录只追加、前缀不变，提示词缓存持续有效。</dd></div>
+        <div><dt>20 万</dt><dd>默认的上下文预算（token）。用到 80% 时自动压缩成摘要，长对话也能继续。</dd></div>
+        <div><dt>4 种</dt><dd>模型协议：OpenAI Responses、Chat Completions、Anthropic Messages、Google Gemini，默认走 OpenRouter。</dd></div>
+      </dl>
+    </section>
+
+    <!-- ───────── Cost, as a receipt ───────── -->
+    <section class="cost" id="cost">
+      <div class="cost-copy">
+        <h2>没人说话，<br>就不花钱</h2>
+        <p>没有常驻进程，也没有服务器要维护。部署和存储用各家的免费版就够，只有模型这类调用按用量付给服务商。</p>
+        <h3>花费可以封顶</h3>
+        <p>模型和画图各设每日、每月上限，每个聊天还能单独设额度。用完以后，被 @ 时回一句额度用完了，平时不再插话。</p>
+        <h3>账算得清</h3>
+        <p>服务只报 token、不报金额时，按仓库自带的模型价目表计价，价目表每天自动同步。</p>
+      </div>
+      <div class="receipt">
+        <p class="r-top">每月账单</p>
+        <dl>
+          <div><dt>服务器</dt><dd>不需要</dd></div>
+          <div><dt>Vercel Functions<small>Hobby</small></dt><dd>¥0</dd></div>
+          <div><dt>Supabase<small>免费版</small></dt><dd>¥0</dd></div>
+          <div><dt>Upstash Vector<small>免费版，可选</small></dt><dd>¥0</dd></div>
+          <div><dt>Vercel Sandbox<small>超额只暂停，不扣费</small></dt><dd>¥0</dd></div>
+          <div><dt>模型、搜索、画图、语音</dt><dd>按用量</dd></div>
+        </dl>
+        <p class="r-sum"><span>部署与存储合计</span><b>¥0</b></p>
+        <p class="r-fine">免费额度以各服务官网为准</p>
+      </div>
+    </section>
+
+    <!-- ───────── Console: real screenshots (sample chats, run locally) ───────── -->
+    <section class="console" id="console">
+      <header>
+        <h2>部署一次，<br>剩下的在网页里改</h2>
+        <p>打开 <code>/admin</code>，引导分六步，从建表带到收到第一条消息。除了管理密码和数据库连接，其余配置都存进数据库，改完 30 秒内生效，不用重新部署。</p>
+      </header>
+      <div class="shots">
+        <picture class="s1"><source srcset="admin-events-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp"><img src="admin-events.webp" alt="管理端的事件页：逐轮列出收到的消息、模型的思考和工具调用、token、缓存命中与花费" width="2160" height="1360" loading="lazy" decoding="async"></picture>
+        <picture class="s2"><source srcset="admin-chat-dark.webp" media="(prefers-color-scheme: dark)" type="image/webp"><img src="admin-chat.webp" alt="管理端的聊天记录页：可以直接以机器人的身份发言，或者让她自己说" width="2160" height="1360" loading="lazy" decoding="async"></picture>
+      </div>
+      <dl class="points">
+        <div><dt>逐轮可查</dt><dd>模型读到了什么、调了哪些工具、花了多少，都能展开看原文。</dd></div>
+        <div><dt>代发与悄悄话</dt><dd>以她的身份直接说话、发语音，或者告诉她要说什么，让她照做。</dd></div>
+        <div><dt>每个聊天单独设</dt><dd>回复方式、插话频率、能用的模块、额外设定和每日额度。</dd></div>
+      </dl>
+      <p class="more"><a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/admin.md" rel="noopener">管理端文档</a><small>截图为示例数据</small></p>
     </section>
 
     <!-- ───────── Start ───────── -->
     <section class="start" id="start">
-      <header class="head" data-reveal>
-        <p class="kicker">开始</p>
-        <h2>三步跑起来。</h2>
-      </header>
-      <div class="steps">
-        <div data-reveal><b>1</b><h3>部署</h3><p>点击 Deploy 按钮，或者克隆仓库后在根目录运行下面的命令。项目的 Root Directory 设成 <code>packages/vercel</code>。</p><pre><span>$</span> <code id="typed" data-text="npx vercel">npx vercel</code><button class="copy" type="button" data-copy="npx vercel">复制</button></pre></div>
-        <div data-reveal style="--d:.08s"><b>2</b><h3>设密码、连数据库</h3><p>在 Vercel 项目里添加环境变量 <code>ADMIN_PASSWORD</code>，在 Storage 页面添加 Supabase（会自动注入数据库连接），然后重新部署。</p><pre><code>ADMIN_PASSWORD=<i>你的管理密码</i>
-Storage → Supabase → Connect</code></pre></div>
-        <div data-reveal style="--d:.16s"><b>3</b><h3>打开管理端</h3><p>访问 <code>/admin</code>，按新手引导一步步来：建表、填模型 Key、接渠道、发条消息试试。也可以访问 <code>/api/health</code> 检查状态。</p><pre><code>GET /api/health
-<i>{ "store": "Supabase", "admin": true, … }</i></code></pre></div>
-      </div>
-      <p class="note" data-reveal><b>在中国大陆接 QQ：</b>必须绑定自定义域名，QQ 开放平台访问不了 <code>*.vercel.app</code>。想让她看到群里没 @ 她的消息，还要群主在手机 QQ 里给机器人开启接收全量消息的权限。详见<a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/channels.md" rel="noopener">渠道接入</a>。</p>
-      <div class="custom" data-reveal>
-        <h3>想换成自己的机器人？</h3>
+      <h2>三步拉她进群</h2>
+      <ol class="three">
+        <li><h3>部署</h3><p>点下面的按钮，或者克隆仓库后在根目录运行这条命令。项目的 Root Directory 要设成 <code>packages/vercel</code>。</p><p class="cmd"><code>npx vercel</code><button class="copy" type="button" data-copy="npx vercel">复制</button></p></li>
+        <li><h3>设密码，连数据库</h3><p>在 Vercel 项目里添加环境变量 <code>ADMIN_PASSWORD</code>，在 Storage 页面添加 Supabase，数据库连接会自动注入。然后重新部署一次。</p></li>
+        <li><h3>打开管理端</h3><p>访问 <code>/admin</code>，跟着引导建表、填模型 Key、接渠道，发条消息试试。<code>/api/health</code> 可以检查状态。</p></li>
+      </ol>
+      <p class="cta"><a class="btn navy" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzhanxin-xu%2Fserverless-agent-gateway&amp;env=MODEL_OPENROUTER_API_KEY&amp;envDescription=API%20key%20for%20the%20chat%20model%20(OpenRouter%20by%20default)" rel="noopener">一键部署到 Vercel</a><a class="btn line" href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/deployment.md" rel="noopener">看部署文档</a></p>
+      <dl class="chan">
+        <div><dt>QQ</dt><dd>单聊、群聊、频道。已在生产环境使用（频道除外）。在中国大陆必须绑定自定义域名，QQ 开放平台访问不了 <code>*.vercel.app</code>；想让她看到没 @ 她的消息，还要群主在手机 QQ 里给机器人开启接收全量消息的权限。</dd></div>
+        <div><dt>Telegram</dt><dd>单聊和群聊，群里 @ 她才会回应。目前由离线端到端测试覆盖，还没有用真实账号验证过。</dd></div>
+        <div><dt>HTTP</dt><dd>带 Token 调用，等她做完，直接在响应里返回。目前同样只有离线测试。</dd></div>
+      </dl>
+      <p class="more"><a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/channels.md" rel="noopener">渠道接入文档</a></p>
+    </section>
+
+    <!-- ───────── Make it yours ───────── -->
+    <section class="yours" id="yours">
+      <img src="avatar-660.webp" alt="大肥鱼的头像：鼓着脸，朝镜头比剪刀手" width="660" height="660" loading="lazy" decoding="async">
+      <div>
+        <h2>不喜欢她？换一个</h2>
+        <p>大肥鱼只是仓库自带的示例：一个嘴毒、爱抬杠的群友。人设、能力和服务商都能换，各在各的目录里。</p>
         <dl>
-          <div><dt>人设：她是谁、示例、表情包、声音</dt><dd><code>packages/vercel/src/personas/</code></dd></div>
-          <div><dt>工具和模块</dt><dd><code>packages/core/src/modules/</code></dd></div>
-          <div><dt>换一家服务、加渠道、换存储</dt><dd><code>packages/adapters/src/</code></dd></div>
-          <div><dt>装哪些模块和实现</dt><dd><code>packages/vercel/src/composition.ts</code></dd></div>
+          <div><dt>她是谁：性格、示例对话、表情包、声音</dt><dd><code>packages/vercel/src/personas/</code></dd></div>
+          <div><dt>她会什么：工具和模块</dt><dd><code>packages/core/src/modules/</code></dd></div>
+          <div><dt>换服务商、加渠道、换存储</dt><dd><code>packages/adapters/src/</code></dd></div>
+          <div><dt>装上哪些</dt><dd><code>packages/vercel/src/composition.ts</code></dd></div>
         </dl>
       </div>
     </section>
 
-    <!-- ───────── FAQ ───────── -->
+    <!-- ───────── FAQ: the same words as the FAQPage data in <head> ───────── -->
     <section class="faq" id="faq">
-      <header class="head" data-reveal>
-        <p class="kicker">问答</p>
-        <h2>常见问题。</h2>
-      </header>
-      <div class="qa" data-reveal>
-        <details name="faq" open><summary><h3>部署 Serverless Agent Gateway 需要购买服务器吗？</h3><i></i></summary><p>不需要服务器。网关直接部署在 Vercel Functions 上，配合 Supabase 免费版存储事件流与会话锁，有消息推进来才触发运行，平时零维护、零部署与存储费用。</p></details>
-        <details name="faq"><summary><h3>支持接入哪些聊天渠道和大语言模型？</h3><i></i></summary><p>内置支持 QQ（单聊、群聊、频道，支持 Ed25519 验签）、Telegram Bot 以及通用 HTTP Webhook；模型侧通过 pi-ai 支持 OpenAI Responses、OpenAI Chat Completions、Anthropic Messages、Google Gemini 四种协议，默认通过 OpenRouter 调用。</p></details>
-        <details name="faq"><summary><h3>Vercel Functions 有运行时间限制，复杂的 Agent 工具调用超时怎么办？</h3><i></i></summary><p>网关采用先回执、后在 waitUntil 后台运行的机制，全部状态实时写入只追加事件流。当临近 300 秒函数时限时会自动收尾或签名接力给新的 /api/worker 函数实例，即使中途被终止也能从事件流无损恢复。</p></details>
-        <details name="faq"><summary><h3>模型的花费怎么控制？</h3><i></i></summary><p>模型和画图各有每日、每月的花费上限（美元），所有聊天合计；每个聊天还能单独设每日额度。额度用完后，被 @ 时回一句额度用完了，平时不再插话。服务只报 token、不报金额的调用，按仓库自带的模型价目表计价，价目表每天自动同步。</p></details>
-        <details name="faq"><summary><h3>改配置需要重新部署吗？</h3><i></i></summary><p>不需要。除了管理密码和数据库连接这两项环境变量，其余配置（模型、渠道、各模块的 Key 和参数）都在管理端里填，存进数据库，改完 30 秒内生效。也可以照旧只用环境变量配置。</p></details>
-        <details name="faq"><summary><h3>能换成自己的人设吗？</h3><i></i></summary><p>可以。仓库自带的大肥鱼只是示例：人设的提示词、示例对话、表情包、形象和声音都在 packages/vercel/src/personas/ 目录里，在部署的组合 composition.ts 里换成自己的即可。每个聊天还可以在管理端里加一段只对它生效的额外设定。</p></details>
-      </div>
-    </section>
-
-    <!-- ───────── Persona ───────── -->
-    <section class="persona" data-reveal>
-      <div class="pin"><picture><source srcset="logo-200.webp 200w, logo.webp 384w" sizes="132px" type="image/webp"><img src="logo.png" alt="示例人设：蓝色大肥鱼" width="132" height="132" loading="lazy" decoding="async"></picture></div>
-      <div class="persona-copy">
-        <p class="kicker">示例人设</p>
-        <h2>大肥鱼</h2>
-        <p>仓库自带的示例：一个嘴毒、爱抬杠的群友。会旁观、会插话、会发表情包，也会在该闭嘴的时候挂断。</p>
-        <p class="credit">表情包来自社区整理的 <a href="https://aigengtu.com" rel="noopener">梗鲸 · 蓝色大肥鱼表情包档案馆</a>，仓库不包含任何图片文件。</p>
-      </div>
-      <div class="persona-says" aria-hidden="true"><span>问就是不知道</span><span>你先自己搜</span><span>行吧，就这一次</span></div>
-    </section>
-
-    <!-- ───────── Closing ───────── -->
-    <section class="closing" data-reveal>
-      <h2>给你的群加一个群友。</h2>
-      <p>开源，免费部署，跟着引导走到第一条回复。</p>
-      <div class="cta">
-        <a class="btn" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzhanxin-xu%2Fserverless-agent-gateway&amp;env=MODEL_OPENROUTER_API_KEY&amp;envDescription=API%20key%20for%20the%20chat%20model%20(OpenRouter%20by%20default)" rel="noopener">一键部署到 Vercel</a>
-        <a class="btn btn-ghost" href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/deployment.md" rel="noopener">看部署文档</a>
-      </div>
+      <h2>常见问题</h2>
+      <div><details name="faq" open><summary><h3>部署 Serverless Agent Gateway 需要购买服务器吗？</h3></summary><p>不需要服务器。网关直接部署在 Vercel Functions 上，配合 Supabase 免费版存储事件流与会话锁，有消息推进来才触发运行，平时零维护、零部署与存储费用。</p></details><details name="faq"><summary><h3>支持接入哪些聊天渠道和大语言模型？</h3></summary><p>内置支持 QQ（单聊、群聊、频道，支持 Ed25519 验签）、Telegram Bot 以及通用 HTTP Webhook；模型侧通过 pi-ai 支持 OpenAI Responses、OpenAI Chat Completions、Anthropic Messages、Google Gemini 四种协议，默认通过 OpenRouter 调用。</p></details><details name="faq"><summary><h3>Vercel Functions 有运行时间限制，复杂的 Agent 工具调用超时怎么办？</h3></summary><p>网关采用先回执、后在 waitUntil 后台运行的机制，全部状态实时写入只追加事件流。当临近 300 秒函数时限时会自动收尾，或者带着运行锁交给新的 /api/worker 函数实例接着做；即使中途被终止，也能从事件流恢复。</p></details><details name="faq"><summary><h3>模型的花费怎么控制？</h3></summary><p>模型和画图各有每日、每月的花费上限（美元），所有聊天合计；每个聊天还能单独设每日额度。额度用完后，被 @ 时回一句额度用完了，平时不再插话。服务只报 token、不报金额的调用，按仓库自带的模型价目表计价，价目表每天自动同步。</p></details><details name="faq"><summary><h3>改配置需要重新部署吗？</h3></summary><p>不需要。除了管理密码和数据库连接这两项环境变量，其余配置（模型、渠道、各模块的 Key 和参数）都在管理端里填，存进数据库，改完 30 秒内生效。也可以照旧只用环境变量配置。</p></details><details name="faq"><summary><h3>能换成自己的人设吗？</h3></summary><p>可以。仓库自带的大肥鱼只是示例：人设的提示词、示例对话、表情包、形象和声音都在 packages/vercel/src/personas/ 目录里，在部署的组合 composition.ts 里换成自己的即可。每个聊天还可以在管理端里加一段只对它生效的额外设定。</p></details></div>
     </section>
   </main>
 
   <footer>
-    <div class="foot-in">
-      <a class="brand" href="#top" aria-label="Serverless Agent Gateway"><picture><source srcset="logo-100.webp" type="image/webp"><img src="logo.png" alt="" width="24" height="24" loading="lazy" decoding="async"></picture><span>Serverless Agent <em>Gateway</em></span></a>
-      <nav class="foot-links" aria-label="文档">
-        <a href="https://github.com/zhanxin-xu/serverless-agent-gateway" rel="noopener">GitHub</a>
-        <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/deployment.md" rel="noopener">部署</a>
-        <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/admin.md" rel="noopener">管理端</a>
-        <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/channels.md" rel="noopener">渠道接入</a>
-        <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/agent.md" rel="noopener">Agent 与对话</a>
-        <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/tools.md" rel="noopener">工具</a>
-        <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/configuration.md" rel="noopener">配置参考</a>
-      </nav>
-    </div>
-    <p>MIT License · 只适用于代码，不适用于引用的表情包。本项目与 DeepSeek 官方无关。</p>
+    <p class="bye">拉她进群吧</p>
+    <p class="cta"><a class="btn" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzhanxin-xu%2Fserverless-agent-gateway&amp;env=MODEL_OPENROUTER_API_KEY&amp;envDescription=API%20key%20for%20the%20chat%20model%20(OpenRouter%20by%20default)" rel="noopener">一键部署到 Vercel</a></p>
+    <nav aria-label="文档">
+      <a href="https://github.com/zhanxin-xu/serverless-agent-gateway" rel="noopener">GitHub</a>
+      <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/deployment.md" rel="noopener">部署</a>
+      <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/admin.md" rel="noopener">管理端</a>
+      <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/channels.md" rel="noopener">渠道接入</a>
+      <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/agent.md" rel="noopener">Agent 与对话</a>
+      <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/tools.md" rel="noopener">工具</a>
+      <a href="https://github.com/zhanxin-xu/serverless-agent-gateway/blob/main/docs/configuration.md" rel="noopener">配置参考</a>
+    </nav>
+    <p class="fine">MIT License，只适用于代码，不适用于引用的表情包。机器人在聊天里发的表情包来自社区整理的 <a href="https://aigengtu.com" rel="noopener">梗鲸 · 蓝色大肥鱼表情包档案馆</a>，仓库不包含这些图片。标题字体改自<a href="https://github.com/atelier-anchor/smiley-sans" rel="noopener">得意黑</a>（<a href="display-LICENSE.txt">OFL 1.1</a>）。本项目与 DeepSeek 官方无关。</p>
   </footer>
 
-  <script src="main.js?v=202611111500" defer></script>
+  <script src="main.js?v=202612301600" defer></script>
 </body>
 </html>
